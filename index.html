@@ -1,0 +1,2180 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Doctor X - Unified Master Dashboard</title>
+    <link rel="manifest" href="manifest.json">
+    <meta name="theme-color" content="#4b5320">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <style>
+        :root {
+            /* MILITARY / BOOTCAMP THEME (Default) */
+            --bg-color: #1e2019; 
+            --surface-color: #2c3325; 
+            --container-bg: #1e2019;
+            --text-color: #e4e6df;
+            --primary-color: #556b2f; 
+            --danger-color: #8b0000; 
+            --accent-color: #d4af37; 
+            --fomscu-color: #ff8f00; 
+            --custom-color: #5d4037; 
+            --pink-accent: #e91e63;
+            --success: #689f38; 
+            --warning: #cddc39;
+            --border-color: #3e4c35;
+            --border-radius: 8px;
+        }
+
+        /* PINKY LOVELY KISSY THEME */
+        body.pink-theme {
+            --bg-color: #3b0c1e; 
+            --surface-color: #5c1432; 
+            --container-bg: #3b0c1e;
+            --accent-color: #ff6b9e; 
+            --primary-color: #e91e63; 
+            --danger-color: #ff1744;
+            --fomscu-color: #ff9800;
+            --border-color: #8a1d48;
+            --text-color: #fce4ec;
+            --success: #f06292;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            color: var(--text-color);
+            margin: 0;
+            padding: 20px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            line-height: 1.6;
+            transition: background 0.5s ease, background-color 0.5s ease;
+            
+            background-color: var(--bg-color);
+            background-image: repeating-linear-gradient(
+                45deg,
+                rgba(0, 0, 0, 0.15) 0px,
+                rgba(0, 0, 0, 0.15) 10px,
+                transparent 10px,
+                transparent 20px
+            );
+        }
+
+        body.pink-theme {
+            background-image: none;
+            background-color: var(--bg-color);
+        }
+
+        .container {
+            width: 100%;
+            max-width: 1100px;
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+        }
+
+        .card {
+            background-color: var(--surface-color);
+            padding: 25px;
+            border-radius: var(--border-radius);
+            box-shadow: 0 4px 15px rgba(0,0,0,0.5);
+            transition: background-color 0.5s ease;
+            border-top: 3px solid var(--border-color); 
+        }
+        
+        body.pink-theme .card {
+            border-top: 3px solid var(--accent-color);
+            box-shadow: 0 4px 20px rgba(233, 30, 99, 0.3);
+        }
+
+        h1, h2, h3 { margin-top: 0; color: var(--text-color); text-transform: uppercase; letter-spacing: 1px; }
+        body.pink-theme h1, body.pink-theme h2, body.pink-theme h3 { text-transform: none; letter-spacing: normal; }
+        
+        h1 { text-align: center; color: var(--accent-color); margin-bottom: 5px; }
+
+        .time-header {
+            text-align: center; font-size: 1.1rem; color: #ccc;
+            padding: 15px; background: rgba(0,0,0,0.4); border-radius: var(--border-radius);
+            margin-bottom: 10px; border: 1px solid var(--border-color);
+        }
+        body.pink-theme .time-header { color: #fce4ec; border-color: transparent; }
+        
+        .clock-large { font-size: 2.2rem; font-weight: bold; color: var(--accent-color); margin: 5px 0; font-family: monospace;}
+        body.pink-theme .clock-large { font-family: 'Segoe UI', sans-serif; }
+
+        .progress-box { background: rgba(0,0,0,0.2); padding: 20px; border-radius: 8px; flex: 1; border: 1px solid rgba(0,0,0,0.3);}
+        .progress-box h3 { display: flex; justify-content: space-between; margin-bottom: 5px; align-items: center;}
+        .usmle-title { color: var(--success); }
+        .fomscu-title { color: var(--fomscu-color); }
+        .progress-bar-container { width: 100%; height: 15px; background: rgba(0,0,0,0.6); border-radius: 10px; margin-top: 10px; overflow: hidden; border: 1px inset #000; }
+        .progress-bar-fill { height: 100%; transition: width 0.4s ease-in-out, background-color 0.4s ease; }
+        .fomscu-fill { background: var(--fomscu-color); }
+
+        #weekly-emoji { font-size: 1.1rem; background: rgba(0,0,0,0.4); padding: 2px 8px; border-radius: 12px; margin-left: 8px; display: inline-block; border: 1px solid rgba(255,255,255,0.1);}
+        #overall-emoji { font-size: 1.3rem; background: rgba(0,0,0,0.4); padding: 4px 10px; border-radius: 12px; margin-left: 10px; display: inline-block; vertical-align: middle; border: 1px solid rgba(255,255,255,0.1);}
+
+        .mini-bar {
+            width: 80px; height: 8px; background: rgba(0,0,0,0.6); border-radius: 4px;
+            display: inline-block; vertical-align: middle; margin-right: 8px; overflow: hidden;
+        }
+        .mini-bar-fill { height: 100%; background: var(--success); transition: width 0.4s ease-in-out; }
+
+        label { display: block; margin-bottom: 5px; font-weight: bold; color: #ddd; text-transform: uppercase; font-size: 0.85rem;}
+        body.pink-theme label { color: #f8bbd0; text-transform: none; font-size: 1rem;}
+        
+        select, input[type="number"], input[type="text"] {
+            width: 100%; padding: 12px; margin-bottom: 15px;
+            background-color: rgba(0,0,0,0.3); border: 1px solid var(--border-color);
+            color: var(--text-color); border-radius: 6px; box-sizing: border-box; font-family: inherit;
+        }
+        select:focus, input:focus { outline: none; border-color: var(--accent-color); background-color: rgba(0,0,0,0.5); }
+
+        .input-group { display: flex; gap: 10px; margin-bottom: 15px; flex-wrap: wrap; }
+        .input-group input { margin-bottom: 0; flex: 1; }
+        .input-group button { margin-bottom: 0; }
+
+        .subtopic-input { display: none; }
+        optgroup { background-color: var(--bg-color); color: var(--accent-color); font-weight: bold; font-style: normal; }
+        option { background-color: var(--surface-color); color: #fff; }
+
+        .recommended-time-display { font-size: 0.85rem; color: var(--success); margin-top: -10px; margin-bottom: 15px; font-weight: bold; display: none; background: rgba(0,0,0,0.3); padding: 8px; border-radius: 4px; border-left: 3px solid var(--success);}
+        body.pink-theme .recommended-time-display { background: rgba(255,255,255,0.1); border-radius: 8px; border-left: none; }
+
+        .btn-group { display: flex; gap: 10px; }
+        button {
+            padding: 10px 15px; border: 1px solid transparent; border-radius: 4px;
+            font-size: 1rem; font-weight: bold; cursor: pointer; transition: all 0.2s;
+            text-transform: uppercase; letter-spacing: 0.5px;
+        }
+        body.pink-theme button { border-radius: 20px; text-transform: none; letter-spacing: normal; }
+
+        button:active { transform: scale(0.98); }
+        .btn-primary { background-color: var(--accent-color); color: #fff; }
+        .btn-primary:hover { filter: brightness(1.2); }
+        
+        .btn-start { background-color: var(--primary-color); color: #fff; }
+        .btn-start:hover { filter: brightness(1.2); }
+        
+        .btn-stop { background-color: var(--danger-color); color: #fff; }
+        .btn-stop:hover { filter: brightness(1.2); }
+        
+        .btn-custom { background-color: var(--custom-color); color: #fff; }
+        .btn-custom:hover { filter: brightness(1.2); }
+        
+        .btn-reset { background: var(--warning); color: #fff; }
+        .btn-reset:hover { filter: brightness(1.2); }
+        
+        .btn-toggle { background: rgba(0,0,0,0.5); color: var(--text-color); border: 1px solid var(--border-color); }
+        .btn-toggle:hover { background: rgba(0,0,0,0.8); }
+        
+        .delete-btn { background: var(--danger-color); color: white; padding: 6px 12px; margin-left: auto;}
+        
+        .timer-display { font-size: 3.5rem; text-align: center; margin: 15px 0; font-family: monospace; color: var(--primary-color); background: rgba(0,0,0,0.4); border-radius: 8px; border: 2px solid var(--border-color); padding: 10px;}
+        body.pink-theme .timer-display { background: rgba(255,255,255,0.05); border: 2px dashed var(--accent-color); border-radius: 20px;}
+
+        .table-wrapper { overflow-x: auto; }
+        table { width: 100%; border-collapse: collapse; margin-top: 10px; font-size: 0.95rem; }
+        th, td { padding: 12px; text-align: left; border-bottom: 1px solid var(--border-color); }
+        th { background-color: rgba(0,0,0,0.5); text-transform: uppercase; font-size: 0.85rem; color: var(--accent-color);}
+        body.pink-theme th { text-transform: none; font-size: 0.95rem; background-color: rgba(0,0,0,0.2); color: var(--text-color);}
+        tr:hover { background-color: rgba(0,0,0,0.2); }
+        .checkbox-cell { text-align: center; }
+        input[type="checkbox"] { transform: scale(1.3); cursor: pointer; accent-color: var(--primary-color);}
+        
+        .row-pink td { background-color: rgba(0,0,0,0.2); color: var(--accent-color); border-bottom: 1px solid var(--border-color); font-weight: bold; }
+        body.pink-theme .row-pink td { background-color: rgba(255,255,255,0.1); color: var(--text-color); }
+        
+        .subtopic-row td { padding-left: 35px; font-size: 0.85rem; color: #bbb; background-color: rgba(0,0,0,0.1); border-bottom: 1px dashed var(--border-color);}
+        body.pink-theme .subtopic-row td { color: #f8bbd0; }
+        
+        .timestamp { font-size: 0.8rem; color: #999; margin-left: 10px; background: rgba(0,0,0,0.4); padding: 3px 6px; border-radius: 4px; border: 1px solid var(--border-color);}
+        body.pink-theme .timestamp { color: #f48fb1; border: none; background: rgba(255,255,255,0.1);}
+
+        .task-list { display: flex; flex-direction: column; gap: 10px; }
+        .task-item { display: flex; align-items: center; background: rgba(0,0,0,0.3); padding: 12px; border-radius: 6px; border-left: 4px solid var(--fomscu-color);}
+        body.pink-theme .task-item { border-radius: 12px; border-left: none; background: rgba(255,255,255,0.05); }
+
+        .grand-total { font-size: 2.5rem; text-align: center; color: var(--accent-color); margin: 10px 0 20px 0; font-weight: bold; font-family: monospace;}
+        body.pink-theme .grand-total { font-family: inherit; }
+        .calendar-controls { display: flex; justify-content: space-between; align-items: center; margin-bottom: 15px; background-color: rgba(0,0,0,0.3); padding: 10px; border-radius: var(--border-radius); border: 1px solid var(--border-color); flex-wrap: wrap; gap: 10px;}
+        .calendar-controls button { background-color: rgba(0,0,0,0.5); color: #fff; }
+        .calendar-controls button:hover { background-color: rgba(0,0,0,0.8); }
+        .calendar-month-title { font-size: 1.5rem; font-weight: bold; margin: 0; }
+        
+        .cal-header { display: grid; grid-template-columns: repeat(7, 1fr); gap: 8px; text-align: center; font-weight: bold; color: #aaa; margin-bottom: 5px; text-transform: uppercase;}
+        body.pink-theme .cal-header { color: #f8bbd0; text-transform: none;}
+        
+        .calendar-grid { display: grid; grid-template-columns: repeat(7, 1fr); gap: 8px; margin-top: 10px; }
+        .calendar-cell { padding: 10px; border-radius: 4px; text-align: center; color: #fff; text-shadow: 1px 1px 2px rgba(0,0,0,0.9); display: flex; flex-direction: column; justify-content: center; min-height: 60px; border: 1px solid rgba(255,255,255,0.05); cursor: pointer; transition: transform 0.2s; }
+        body.pink-theme .calendar-cell { border-radius: 12px; }
+        .calendar-cell:hover { transform: scale(1.05); border-color: #fff; z-index: 10;}
+        .cal-day { font-size: 1.1rem; font-weight: bold; margin-bottom: 5px; }
+        .cal-time { font-size: 0.85rem; font-family: monospace;}
+
+        .modal-overlay { display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background-color: rgba(0, 0, 0, 0.95); z-index: 9999; flex-direction: column; align-items: center; justify-content: center; text-align: center; padding: 20px; box-sizing: border-box; }
+        .modal-box { background-color: var(--surface-color); padding: 30px; border-radius: var(--border-radius); max-width: 650px; width: 100%; box-shadow: 0 0 30px rgba(0,0,0,1); max-height: 90vh; overflow-y: auto; border: 2px solid var(--border-color);}
+        body.pink-theme .modal-box { border-radius: 20px; border-color: transparent; }
+        
+        #alarm-overlay h1 { color: var(--danger-color); font-size: 4rem; margin-bottom: 10px; animation: blink 1s infinite; font-family: monospace;}
+        #alarm-overlay p { color: #fff; font-size: 1.5rem; margin-bottom: 40px; }
+        .btn-stop-alarm { background-color: var(--danger-color); color: #fff; padding: 20px 40px; font-size: 2rem; border: 3px solid #fff; border-radius: 8px; cursor: pointer; box-shadow: 0 0 20px rgba(244, 67, 54, 0.6); }
+        .btn-stop-alarm:hover { filter: brightness(1.2); transform: scale(1.05); }
+
+        @keyframes blink { 0% { opacity: 1; } 50% { opacity: 0.5; } 100% { opacity: 1; } }
+
+        @media(min-width: 850px) {
+            .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
+        }
+        
+        .charts-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 20px; margin-top: 15px; }
+        .chart-box { background: rgba(0,0,0,0.3); padding: 15px; border-radius: var(--border-radius); display: flex; flex-direction: column; align-items: center; justify-content: space-between; border: 1px solid var(--border-color);}
+        body.pink-theme .chart-box { border-radius: 16px; border: none; background: rgba(255,255,255,0.05);}
+        .chart-box h3 { font-size: 1rem; margin-bottom: 10px; text-align: center; }
+        .chart-canvas-container { width: 100%; max-width: 210px; position: relative; margin: 0 auto; }
+
+        #faContentTableDiv { display: none; margin-bottom: 15px; }
+
+        .edit-btn { background: transparent; border: none; cursor: pointer; color: var(--accent-color); font-size: 1.2rem; transition: transform 0.2s; padding: 0;}
+        .edit-btn:hover { transform: scale(1.2); }
+
+        /* Bootcamp Content Lock Notice View style */
+        .bootcamp-lock-notice {
+            background: rgba(139, 0, 0, 0.2);
+            border: 2px dashed var(--danger-color);
+            padding: 40px 20px;
+            border-radius: var(--border-radius);
+            text-align: center;
+            color: #ff9e9e;
+            font-weight: bold;
+            font-size: 1.2rem;
+            letter-spacing: 1px;
+            margin-top: 10px;
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    
+    <div class="time-header" id="clockHeader">
+        <h1>Doctor X - Master Dashboard</h1>
+        <div class="clock-large" id="current-time">00:00:00</div>
+        <div id="current-date">Loading date...</div>
+    </div>
+
+    <div class="card">
+        <h2>⚙️ Dynamic Week-Theme Setup</h2>
+        <p style="font-size: 0.9rem; color: #aaa; margin-bottom: 15px;">Configure exactly <b>2 Pink Days</b> for this week. Non-selected days engage strict Military Focus Mode (Access Locked to study logs/content watching).</p>
+        <div style="display: flex; gap: 15px; flex-wrap: wrap;">
+            <label style="display: inline-flex; align-items: center; gap: 6px; cursor: pointer;"><input type="checkbox" value="0" class="pink-day-chk" onchange="handlePinkDaysUpdate()"> Sunday</label>
+            <label style="display: inline-flex; align-items: center; gap: 6px; cursor: pointer;"><input type="checkbox" value="1" class="pink-day-chk" onchange="handlePinkDaysUpdate()"> Monday</label>
+            <label style="display: inline-flex; align-items: center; gap: 6px; cursor: pointer;"><input type="checkbox" value="2" class="pink-day-chk" onchange="handlePinkDaysUpdate()"> Tuesday</label>
+            <label style="display: inline-flex; align-items: center; gap: 6px; cursor: pointer;"><input type="checkbox" value="3" class="pink-day-chk" onchange="handlePinkDaysUpdate()"> Wednesday</label>
+            <label style="display: inline-flex; align-items: center; gap: 6px; cursor: pointer;"><input type="checkbox" value="4" class="pink-day-chk" onchange="handlePinkDaysUpdate()"> Thursday</label>
+            <label style="display: inline-flex; align-items: center; gap: 6px; cursor: pointer;"><input type="checkbox" value="5" class="pink-day-chk" onchange="handlePinkDaysUpdate()"> Friday</label>
+            <label style="display: inline-flex; align-items: center; gap: 6px; cursor: pointer;"><input type="checkbox" value="6" class="pink-day-chk" onchange="handlePinkDaysUpdate()"> Saturday</label>
+        </div>
+    </div>
+
+    <div class="grid-2">
+        <div class="card">
+            <h2>Workspace Status</h2>
+            <div id="study-zone-status" style="font-size: 1.1rem; margin-bottom: 5px;"><strong>Status:</strong> <span style="color: #f44336;">🔴 Offline</span></div>
+            <div id="zone-duration" style="font-size: 1.6rem; margin-bottom: 5px; font-family: monospace; font-weight: bold; color: #aaa;">Offline for: 0h 0m 0s</div>
+            <div id="last-active-time" style="color: #888; font-size: 0.9rem; margin-bottom: 15px;">Last toggle: Never</div>
+            
+            <button id="toggle-zone-btn" class="btn-start" style="width: 100%; padding: 12px; font-size: 1.1rem; margin-bottom: 15px;" onclick="toggleStudyZone()">Enter Study Zone</button>
+            
+            <h3 style="margin-top: 10px; margin-bottom: 5px; color: #aaa; font-size: 0.95rem;">Sessions History:</h3>
+            <div class="table-wrapper" style="max-height: 180px; overflow-y: auto;">
+                <table id="zone-history-table" style="font-size: 0.85rem; margin-top: 0;">
+                    </table>
+            </div>
+        </div>
+
+        <div class="card" style="display: flex; flex-direction: column; justify-content: center; gap: 20px;">
+            <div class="progress-box">
+                <h3 class="usmle-title">
+                    <span>USMLE (Weekly) <span id="weekly-emoji">🗽 (Loading)</span></span> 
+                    <span id="usmlePercent">0%</span>
+                </h3>
+                <div style="font-size: 0.9rem; color: #aaa;">Weekly Target: <span id="faCountWeekly">0</span> / 28 Pages</div>
+                <div class="progress-bar-container"><div class="progress-bar-fill" id="usmleBar" style="background: var(--danger-color);"></div></div>
+            </div>
+
+            <div class="progress-box">
+                <h3 class="fomscu-title"><span>FOMSCU (Daily)</span> <span id="fomscuPercent">0%</span></h3>
+                <div style="font-size: 0.9rem; color: #aaa;">Tasks: <span id="collegeCount">0</span> / <span id="collegeTotal">0</span></div>
+                <div class="progress-bar-container"><div class="progress-bar-fill fomscu-fill" id="fomscuBar"></div></div>
+            </div>
+        </div>
+    </div>
+
+    <div class="card">
+        <h2>📊 Real-Time Mission Analytics & Heat Charts</h2>
+        <div class="charts-grid">
+            <div class="chart-box">
+                <h3 style="color: var(--accent-color);">⏱️ Study Zones (Last 24h)</h3>
+                <div id="zone24hEfficiencyDisplay" style="font-size:0.85rem; color: var(--success); margin-bottom: 8px; font-weight:bold; text-align:center;"></div>
+                <div class="chart-canvas-container"><canvas id="zone24hChart"></canvas></div>
+            </div>
+            <div class="chart-box">
+                <h3 style="color: var(--primary-color);">📅 Weekly Zones & Pure Work</h3>
+                <div id="weeklyEfficiencyDisplay" style="font-size:0.85rem; color: var(--success); margin-bottom: 8px; font-weight:bold; text-align:center;"></div>
+                <div class="chart-canvas-container"><canvas id="weeklyZonesChart"></canvas></div>
+            </div>
+            <div class="chart-box">
+                <h3 style="color: var(--custom-color);">🗓️ Monthly Zones & Pure Work</h3>
+                <div id="monthlyEfficiencyDisplay" style="font-size:0.85rem; color: var(--success); margin-bottom: 8px; font-weight:bold; text-align:center;"></div>
+                <div class="chart-canvas-container"><canvas id="monthlyZonesChart"></canvas></div>
+            </div>
+            <div class="chart-box">
+                <h3 style="color: var(--fomscu-color);">🎯 Today's Missions Breakdown</h3>
+                <div style="height: 25px;"></div>
+                <div class="chart-canvas-container"><canvas id="dailyMissionsChart"></canvas></div>
+            </div>
+            <div class="chart-box">
+                <h3 style="color: var(--success);">🗽 USMLE Weekly Completion</h3>
+                <div style="height: 25px;"></div>
+                <div class="chart-canvas-container"><canvas id="usmleCompletionChart"></canvas></div>
+            </div>
+        </div>
+    </div>
+
+    <div id="bootcamp-lock-notice" class="bootcamp-lock-notice" style="display: none;">
+        🔒 BOOTCAMP PROTOCOL ENGAGED: CONTENT LOGS AND RECOVERY MATERIAL BLOCKED OUT.<br>NO WATCHING ALLOWED TODAY. DEVOTE EFFORT TO WORK BLOCKS AND SOLVING ONLY!
+    </div>
+
+    <div class="card content-lockable" id="fa-tracker-card">
+        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 15px; flex-wrap: wrap; gap: 10px;">
+            <h2 style="margin: 0; display: flex; align-items: center;">First Aid Log & Progress <span id="overall-emoji">🗽 (Loading)</span></h2>
+            <button class="btn-toggle" onclick="toggleFATable()">📘 Toggle FA Module Progress</button>
+        </div>
+        
+        <div id="faContentTableDiv">
+            <div class="table-wrapper">
+                <table id="refTable">
+                    <thead><tr><th>Subject / Module</th><th>Pages</th><th style="text-align:center;">Completed</th><th>Progress</th></tr></thead>
+                    <tbody id="refTableBody"></tbody>
+                </table>
+            </div>
+        </div>
+
+        <div class="input-group">
+            <input type="text" id="pageInput" placeholder="Enter FA page(s) (e.g. 285 or 285-300)">
+            <button class="btn-primary" onclick="addFAPage()">Log Page</button>
+        </div>
+        
+        <div class="table-wrapper" style="max-height: 350px; overflow-y: auto;">
+            <table id="faTable">
+                <thead>
+                    <tr>
+                        <th>Page</th>
+                        <th>Subject</th>
+                        <th>Time Logged</th>
+                        <th class="checkbox-cell">BnB</th>
+                        <th class="checkbox-cell">Anki</th>
+                        <th class="checkbox-cell">UWorld</th>
+                        <th>Act</th>
+                    </tr>
+                </thead>
+                <tbody id="faTableBody"></tbody>
+            </table>
+        </div>
+    </div>
+
+    <div class="card">
+        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 15px;">
+            <h2 style="margin: 0;">Daily College Tasks (FOMSCU)</h2>
+            <button class="btn-reset" onclick="resetDailyTasks()">🔄 Reset New Day</button>
+        </div>
+        
+        <div class="task-list" id="staticCollegeTasks"></div>
+
+        <h3 style="margin-top: 25px; font-size: 1.1rem; color: var(--fomscu-color);">Custom Daily Study</h3>
+        <div class="input-group">
+            <input type="text" id="customTaskInput" placeholder="Add custom FOMSCU task for today...">
+            <button style="background: var(--fomscu-color); color:#fff;" onclick="addCustomCollegeTask()">Add Task</button>
+        </div>
+        <div class="task-list" id="customCollegeTasks"></div>
+    </div>
+
+    <div class="grid-2">
+        <div class="card">
+            <h2>Work Block Timer</h2>
+            <label for="timer-category">Block Category</label>
+            <select id="timer-category">
+                </select>
+            
+            <select id="timer-subtopic" class="subtopic-input" onchange="showRecommendedTime('timer')">
+                <option value="">-- Select Topic/Subtopic --</option>
+            </select>
+            <div id="timer-rec-time" class="recommended-time-display"></div>
+
+            <label for="timer-minutes">Duration (Minutes)</label>
+            <input type="number" id="timer-minutes" min="1" value="50">
+
+            <div class="timer-display" id="timer-display">50:00</div>
+
+            <div class="btn-group">
+                <button class="btn-start" id="start-btn" onclick="startTimer()">Start</button>
+                <button class="btn-stop" id="stop-btn" onclick="stopTimer()" disabled>Stop</button>
+            </div>
+        </div>
+
+        <div class="card">
+            <h2>Manual Time Entry & Custom Categories</h2>
+            <label for="manual-category">Block Category</label>
+            <select id="manual-category">
+                </select>
+            
+            <select id="manual-subtopic" class="subtopic-input" onchange="showRecommendedTime('manual')">
+                <option value="">-- Select Topic/Subtopic --</option>
+            </select>
+            <div id="manual-rec-time" class="recommended-time-display"></div>
+
+            <label for="manual-minutes">Time Spent (Minutes)</label>
+            <input type="number" id="manual-minutes" min="1" value="50">
+            <button class="btn-primary" style="width: 100%; margin-bottom: 25px;" onclick="addManualTime()">Add Time to Report</button>
+
+            <h3 style="font-size: 1.1rem; border-top: 1px solid var(--border-color); padding-top: 15px;">Add Custom Category</h3>
+            <div class="input-group">
+                <input type="text" id="new-category-name" placeholder="e.g., Gym, Surgery Rounds">
+                <button class="btn-custom" onclick="addNewMissionCategory()">Add</button>
+            </div>
+        </div>
+    </div>
+
+    <div class="card">
+        <h2>Mission Detailed Report</h2>
+        <div class="table-wrapper">
+            <table>
+                <thead>
+                    <tr><th>Category / Subtopic</th><th>Today's Time</th><th>All-Time Total</th></tr>
+                </thead>
+                <tbody id="report-body"></tbody>
+            </table>
+        </div>
+    </div>
+
+    <div class="card">
+        <h2>Mission Heatmap Calendar</h2>
+        <div class="grand-total" id="grand-total-display">0h 0m</div>
+        
+        <div class="calendar-controls">
+            <div>
+                <button onclick="prevMonth()">&#8592; Prev</button>
+                <button onclick="nextMonth()">Next &#8594;</button>
+            </div>
+            <h3 class="calendar-month-title" id="calendar-month-year" style="margin:0 10px;">Month Year</h3>
+            <button class="btn-primary" onclick="openMonthlyReport()">📄 View Monthly Report</button>
+        </div>
+
+        <p style="font-size: 0.85rem; color: #ddd; text-align: center; background: rgba(0,0,0,0.5); padding: 10px; border-radius: 8px; border: 1px solid var(--border-color);">
+            <strong>Colors based ONLY on Core Studies (USMLE, UWorld, College, Anki):</strong><br><br>
+            <span style="color:#f44336;">■ 0h</span> &nbsp; 
+            <span style="color:#ff8f00;">■ ≤ 2h</span> &nbsp; 
+            <span style="color:#cddc39;">■ ≤ 4h</span> &nbsp; 
+            <span style="color:#689f38;">■ ≤ 6h</span> &nbsp; 
+            <span style="color:#2196f3;">■ ≤ 8h</span> &nbsp;
+            <span style="color:#9c27b0;">■ > 8h</span>
+        </p>
+        
+        <div class="cal-header">
+            <div>Sun</div><div>Mon</div><div>Tue</div><div>Wed</div><div>Thu</div><div>Fri</div><div>Sat</div>
+        </div>
+        <div class="calendar-grid" id="calendar-grid"></div>
+        
+        <div style="text-align: center; margin-top: 15px;">
+            <button class="btn-toggle" style="padding: 10px 20px;" onclick="goToCurrentMonth()">Back to Current Month</button>
+        </div>
+    </div>
+
+    <div class="card" style="padding: 0; overflow: hidden; height: 850px; background-color: #0f172a; border: 1px solid var(--border-color); display: flex; flex-direction: column;">
+        <h2 style="margin: 0; padding: 20px; text-align: center; color: #f8fafc; background: rgba(30, 41, 59, 0.7); border-bottom: 1px solid rgba(255, 255, 255, 0.1);">Sleep Recovery Tracker</h2>
+        <iframe id="sleep-tracker-frame" style="width: 100%; height: 100%; border: none; flex: 1;"></iframe>
+    </div>
+
+</div>
+
+<div id="alarm-overlay" class="modal-overlay">
+    <h1>TIME IS UP!</h1>
+    <p id="alarm-message">You have completed your block.</p>
+    <button class="btn-stop-alarm" onclick="dismissAlarm()">STOP ALARM & TAKE BREAK</button>
+</div>
+
+<div id="daily-report-overlay" class="modal-overlay">
+    <div class="modal-box">
+        <h2 id="daily-report-title" style="margin-top: 0; color: var(--accent-color);">Report for Day</h2>
+        <div id="modalDayEfficiency" style="font-size: 1rem; color: var(--success); margin-bottom: 15px; font-weight: bold; background: rgba(0,0,0,0.3); padding: 12px; border-radius: 8px;"></div>
+        <div class="chart-canvas-container" style="margin: 0 auto 20px; max-width: 240px;"><canvas id="modalDayZoneChart"></canvas></div>
+        <table style="margin-bottom: 20px;">
+            <thead><tr><th>Category / Subtopic</th><th>Time Spent</th><th style="width: 50px;">Edit</th></tr></thead>
+            <tbody id="daily-report-body"></tbody>
+        </table>
+        <button class="btn-reset" style="width: 100%; padding: 15px; font-size: 1.1rem;" onclick="closeDailyReport()">Close Report</button>
+    </div>
+</div>
+
+<div id="monthly-report-overlay" class="modal-overlay">
+    <div class="modal-box" style="max-width: 800px;">
+        <h2 id="monthly-report-title" style="margin-top: 0; color: var(--accent-color); font-size: 2rem;">Monthly Summary</h2>
+        
+        <div class="grid-2" style="margin-bottom: 20px;">
+            <div class="card" style="background: rgba(0,0,0,0.3); border: 1px solid var(--border-color); text-align: center; padding: 15px;">
+                <h3 style="color: var(--success); font-size: 1.1rem; margin-bottom: 5px;">Total Pure Work</h3>
+                <div id="monthly-total-work" style="font-size: 2.2rem; font-weight: bold; font-family: monospace; color: #fff;">0h 0m</div>
+            </div>
+            <div class="card" style="background: rgba(0,0,0,0.3); border: 1px solid var(--border-color); text-align: center; padding: 15px;">
+                <h3 style="color: var(--custom-color); font-size: 1.1rem; margin-bottom: 5px;">Days > 8h Work</h3>
+                <div id="monthly-over-8h" style="font-size: 2.2rem; font-weight: bold; font-family: monospace; color: #fff;">0</div>
+            </div>
+        </div>
+
+        <div style="max-height: 400px; overflow-y: auto;">
+            <table style="margin-bottom: 20px;">
+                <thead><tr><th>Category / Subtopic</th><th>Total Hours</th></tr></thead>
+                <tbody id="monthly-report-body"></tbody>
+            </table>
+        </div>
+        
+        <button class="btn-reset" style="width: 100%; padding: 15px; font-size: 1.1rem;" onclick="closeMonthlyReport()">Close Report</button>
+    </div>
+</div>
+
+
+<textarea id="raw-sleep-code" style="display: none;">
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Live 24h Sleep Tracker</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        body { font-family: 'Inter', sans-serif; background-color: #0f172a; color: #f8fafc; margin:0;}
+        .custom-scrollbar::-webkit-scrollbar { width: 6px; }
+        .custom-scrollbar::-webkit-scrollbar-track { background: #1e293b; border-radius: 4px; }
+        .custom-scrollbar::-webkit-scrollbar-thumb { background: #475569; border-radius: 4px; }
+        .custom-scrollbar::-webkit-scrollbar-thumb:hover { background: #64748b; }
+        .glass-panel { background: rgba(30, 41, 59, 0.7); backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px); border: 1px solid rgba(255, 255, 255, 0.1); }
+    </style>
+</head>
+<body class="min-h-screen flex items-center justify-center p-4">
+    <div class="glass-panel rounded-3xl shadow-2xl p-6 md:p-8 w-full max-w-md relative overflow-hidden">
+        <div class="text-center mb-6">
+            <p class="text-slate-400 text-xs uppercase tracking-wider font-semibold mb-1">Current Time</p>
+            <h1 id="live-clock" class="text-3xl font-bold text-white tracking-tight">--:--:--</h1>
+            <p class="text-slate-400 text-sm mt-1">⏳ Rolling 24h window (Recycles exactly 24h after completion)</p>
+        </div>
+
+        <div class="space-y-4 bg-slate-800/50 p-5 rounded-2xl border border-slate-700/50">
+            <h2 class="text-sm font-medium text-slate-300 mb-2">Log a sleep phase (Duration):</h2>
+            <div class="flex gap-4">
+                <div class="flex-1">
+                    <label for="hours" class="sr-only">Hours</label>
+                    <div class="relative">
+                        <input type="number" id="hours" min="0" max="24" placeholder="0" class="w-full pl-4 pr-8 py-3 bg-slate-900 border border-slate-700 rounded-xl focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 outline-none transition-all text-white placeholder-slate-500">
+                        <span class="absolute right-3 top-3.5 text-slate-400 text-sm">h</span>
+                    </div>
+                </div>
+                <div class="flex-1">
+                    <label for="minutes" class="sr-only">Minutes</label>
+                    <div class="relative">
+                        <input type="number" id="minutes" min="0" max="59" placeholder="0" class="w-full pl-4 pr-8 py-3 bg-slate-900 border border-slate-700 rounded-xl focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 outline-none transition-all text-white placeholder-slate-500">
+                        <span class="absolute right-3 top-3.5 text-slate-400 text-sm">m</span>
+                    </div>
+                </div>
+            </div>
+
+            <div>
+                <label for="start-time" class="text-xs font-medium text-slate-400 mb-1 block">Start Time (Optional - leave empty if you just woke up)</label>
+                <input type="time" id="start-time" class="w-full px-4 py-3 bg-slate-900 border border-slate-700 rounded-xl focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 outline-none transition-all text-white [&::-webkit-calendar-picker-indicator]:filter [&::-webkit-calendar-picker-indicator]:invert">
+            </div>
+
+            <div id="error-box" class="hidden bg-red-900/50 text-red-300 text-sm p-3 rounded-xl border border-red-800/50 flex items-center gap-2">
+                <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 shrink-0" viewBox="0 0 20 20" fill="currentColor">
+                    <path fill-rule="evenodd" d="M18 10a8 8 0 11-16 0 8 8 0 0116 0zm-7 4a1 1 0 11-2 0 1 1 0 012 0zm-1-9a1 1 0 00-1 1v4a1 1 0 102 0V6a1 1 0 00-1-1z" clip-rule="evenodd" />
+                </svg>
+                <span id="error-msg"></span>
+            </div>
+
+            <button onclick="logSleep()" class="w-full bg-indigo-600 hover:bg-indigo-500 text-white font-semibold py-3.5 px-4 rounded-xl transition-all duration-200 shadow-lg shadow-indigo-900/20 active:scale-[0.98] flex justify-center items-center gap-2">
+                <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" viewBox="0 0 20 20" fill="currentColor">
+                    <path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm1-11a1 1 0 10-2 0v2H7a1 1 0 100-2h2v2a1 1 0 102 0v-2h2a1 1 0 100-2h-2V7z" clip-rule="evenodd" />
+                </svg>
+                Add Sleep Duration
+            </button>
+        </div>
+
+        <div class="mt-6 pt-6 border-t border-slate-700/50">
+            <div class="flex justify-between items-end mb-1">
+                <h2 class="text-sm font-medium text-slate-400">Total in last 24h</h2>
+                <span id="total-display" class="text-3xl font-bold text-white tracking-tight">0h 0m</span>
+            </div>
+            
+            <div class="flex justify-between items-center mb-3">
+                <span id="status-badge" class="px-2.5 py-1 rounded-md text-xs font-semibold bg-slate-800 text-slate-300 border border-slate-700">Calculating...</span>
+                <span class="text-xs text-slate-500">Target: 6-8 hrs</span>
+            </div>
+            
+            <div class="relative w-full bg-slate-800 rounded-full h-3 mb-1 overflow-hidden border border-slate-700">
+                <div class="absolute top-0 bottom-0 left-[75%] w-px bg-slate-600/50 z-10" title="6 Hour Mark (75%)"></div>
+                <div class="absolute top-0 bottom-0 left-[100%] w-px bg-slate-600/50 z-10" title="8 Hour Mark (100%)"></div>
+                <div id="progress-fill" class="h-full rounded-full transition-all duration-700 ease-out bg-indigo-500 relative" style="width: 0%">
+                    <div class="absolute top-0 left-0 right-0 bottom-0 bg-white/20" style="background-image: linear-gradient(45deg,rgba(255,255,255,.15) 25%,transparent 25%,transparent 50%,rgba(255,255,255,.15) 50%,rgba(255,255,255,.15) 75%,transparent 75%,transparent); background-size: 1rem 1rem;"></div>
+                </div>
+            </div>
+            <div class="flex justify-between text-[10px] text-slate-500 font-medium px-1">
+                <span>0h</span>
+                <span class="pl-8">6h</span>
+                <span>8h+</span>
+            </div>
+        </div>
+
+        <div class="mt-6">
+            <div class="flex justify-between items-center mb-3">
+                <h3 class="text-sm font-medium text-slate-300">Phase Log</h3>
+                <span class="text-xs text-slate-500" title="Sessions automatically disappear after 24h from end time">Live History</span>
+            </div>
+            
+            <ul id="session-list" class="space-y-2.5 max-h-[220px] overflow-y-auto custom-scrollbar pr-2"></ul>
+            
+            <div id="empty-state" class="text-sm text-slate-500 text-center py-6 hidden flex-col items-center gap-2">
+                <svg xmlns="http://www.w3.org/2000/svg" class="h-8 w-8 text-slate-600" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M20.354 15.354A9 9 0 018.646 3.646 9.003 9.003 0 0012 21a9.003 9.003 0 008.354-5.646z" />
+                </svg>
+                No sleep logged in the last 24 hours.
+            </div>
+        </div>
+    </div>
+
+    <script>
+        let sleepSessions = [];
+        try {
+            sleepSessions = JSON.parse(window.parent.localStorage.getItem('rollingSleepData')) || [];
+        } catch (e) {
+            sleepSessions = JSON.parse(localStorage.getItem('rollingSleepData')) || [];
+        }
+
+        const MIN_TARGET_MINS = 6 * 60;
+        const MAX_TARGET_MINS = 8 * 60;
+        const BAR_MAX_MINS = 8 * 60;
+
+        updateClock();
+        setInterval(updateClock, 1000);
+        setInterval(refreshData, 30000); 
+        refreshData();
+
+        function updateClock() {
+            const now = new Date();
+            document.getElementById('live-clock').textContent = now.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', second: '2-digit' });
+        }
+
+        function refreshData() {
+            const now = Date.now();
+            const twentyFourHoursAgo = now - (24 * 60 * 60 * 1000);
+            let validSessions = [];
+            sleepSessions.forEach(session => {
+                if (session.loggedAt >= twentyFourHoursAgo) validSessions.push(session);
+            });
+            sleepSessions = validSessions; 
+            saveData();
+            const totalMinutes = sleepSessions.reduce((acc, curr) => acc + curr.duration, 0);
+            updateUI(totalMinutes, sleepSessions);
+        }
+
+        function logSleep() {
+            const hInput = document.getElementById('hours').value;
+            const mInput = document.getElementById('minutes').value;
+            const startTimeInput = document.getElementById('start-time').value;
+            const h = parseInt(hInput) || 0;
+            const m = parseInt(mInput) || 0;
+
+            if (h === 0 && m === 0) return showError("Please enter a duration.");
+            if (h < 0 || m < 0 || h > 24) return showError("Invalid time entered.");
+
+            const durationMins = (h * 60) + m;
+            const now = new Date();
+            let startTimestamp, endTimestamp;
+
+            if (startTimeInput) {
+                const [inputHours, inputMins] = startTimeInput.split(':').map(Number);
+                let dateObj = new Date(now.getFullYear(), now.getMonth(), now.getDate(), inputHours, inputMins);
+                if (dateObj.getTime() > now.getTime()) dateObj.setDate(dateObj.getDate() - 1);
+                startTimestamp = dateObj.getTime();
+                endTimestamp = startTimestamp + (durationMins * 60 * 1000);
+            } else {
+                endTimestamp = now.getTime();
+                startTimestamp = endTimestamp - (durationMins * 60 * 1000);
+            }
+
+            sleepSessions.push({ id: Date.now(), duration: durationMins, loggedAt: endTimestamp, startedAt: startTimestamp });
+            saveData(); refreshData();
+            document.getElementById('hours').value = '';
+            document.getElementById('minutes').value = '';
+            document.getElementById('start-time').value = '';
+        }
+
+        function removeSession(id) { sleepSessions = sleepSessions.filter(s => s.id !== id); saveData(); refreshData(); }
+        function saveData() { 
+            try {
+                window.parent.localStorage.setItem('rollingSleepData', JSON.stringify(sleepSessions)); 
+            } catch (e) {
+                localStorage.setItem('rollingSleepData', JSON.stringify(sleepSessions)); 
+            }
+        }
+
+        function showError(msg) {
+            const box = document.getElementById('error-box');
+            document.getElementById('error-msg').textContent = msg;
+            box.classList.remove('hidden');
+            setTimeout(() => box.classList.add('hidden'), 4000);
+        }
+
+        function updateUI(totalMinutes, activeSessions) {
+            const hours = Math.floor(totalMinutes / 60);
+            const mins = totalMinutes % 60;
+            document.getElementById('total-display').textContent = `${hours}h ${mins}m`;
+
+            const fill = document.getElementById('progress-fill');
+            const badge = document.getElementById('status-badge');
+            let percent = (totalMinutes / BAR_MAX_MINS) * 100;
+            fill.style.width = `${Math.min(percent, 100)}%`;
+            fill.className = 'h-full rounded-full transition-all duration-700 ease-out relative ';
+            badge.className = 'px-2.5 py-1 rounded-md text-xs font-semibold border ';
+
+            if (totalMinutes < MIN_TARGET_MINS) {
+                fill.classList.add('bg-amber-500'); fill.style.boxShadow = '0 0 10px rgba(245, 158, 11, 0.5)';
+                badge.classList.add('bg-amber-500/10', 'text-amber-400', 'border-amber-500/20'); badge.textContent = 'Sleep Deficit';
+            } else if (totalMinutes >= MIN_TARGET_MINS && totalMinutes <= MAX_TARGET_MINS) {
+                fill.classList.add('bg-emerald-500'); fill.style.boxShadow = '0 0 10px rgba(16, 185, 129, 0.5)';
+                badge.classList.add('bg-emerald-500/10', 'text-emerald-400', 'border-emerald-500/20'); badge.textContent = 'Optimal Sleep \u2713';
+            } else {
+                fill.classList.add('bg-blue-500'); fill.style.boxShadow = '0 0 10px rgba(59, 130, 246, 0.5)';
+                badge.classList.add('bg-blue-500/10', 'text-blue-400', 'border-blue-500/20'); badge.textContent = 'Sleep Surplus';
+            }
+
+            const list = document.getElementById('session-list');
+            const emptyState = document.getElementById('empty-state');
+            list.innerHTML = '';
+
+            if (activeSessions.length === 0) {
+                list.classList.add('hidden'); emptyState.classList.remove('hidden'); emptyState.classList.add('flex');
+            } else {
+                list.classList.remove('hidden'); emptyState.classList.add('hidden'); emptyState.classList.remove('flex');
+                const sorted = [...activeSessions].sort((a, b) => b.loggedAt - a.loggedAt);
+                sorted.forEach(session => {
+                    const li = document.createElement('li');
+                    li.className = 'flex justify-between items-center bg-slate-800/80 border border-slate-700/50 p-3.5 rounded-xl transition-all hover:bg-slate-800';
+                    const sHours = Math.floor(session.duration / 60);
+                    const sMins = session.duration % 60;
+                    const endDate = new Date(session.loggedAt);
+                    const endTimeString = endDate.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+                    let timeLabel = `Woke up at ${endTimeString}`;
+                    if (session.startedAt) {
+                        const startDate = new Date(session.startedAt);
+                        const startTimeString = startDate.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+                        timeLabel = `${startTimeString} - ${endTimeString}`;
+                    }
+                    li.innerHTML = `
+                        <div class="flex items-center gap-3">
+                            <div class="bg-slate-700/50 text-indigo-400 p-2.5 rounded-lg border border-slate-600/50">
+                                <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" viewBox="0 0 20 20" fill="currentColor">
+                                    <path d="M17.293 13.293A8 8 0 016.707 2.707a8.001 8.001 0 1010.586 10.586z" />
+                                </svg>
+                            </div>
+                            <div>
+                                <span class="block font-bold text-slate-200 text-sm">${sHours > 0 ? sHours + 'h ' : ''}${sMins}m</span>
+                                <span class="block text-[11px] text-slate-500">${timeLabel}</span>
+                            </div>
+                        </div>
+                        <button onclick="removeSession(${session.id})" class="text-slate-500 hover:text-red-400 hover:bg-red-400/10 p-2 rounded-lg transition-colors" title="Delete entry">
+                            <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" viewBox="0 0 20 20" fill="currentColor">
+                                <path fill-rule="evenodd" d="M4.293 4.293a1 1 0 011.414 0L10 8.586l4.293-4.293a1 1 0 111.414 1.414L11.414 10l4.293 4.293a1 1 0 01-1.414 1.414L10 11.414l-4.293 4.293a1 1 0 01-1.414-1.414L8.586 10 4.293 5.707a1 1 0 010-1.414z" clip-rule="evenodd" />
+                            </svg>
+                        </button>
+                    `;
+                    list.appendChild(li);
+                });
+            }
+        }
+    </script>
+</body>
+</html>
+</textarea>
+
+<script>
+    document.addEventListener("DOMContentLoaded", () => {
+        const iframe = document.getElementById('sleep-tracker-frame');
+        const rawCode = document.getElementById('raw-sleep-code').value;
+        // Using srcdoc is highly reliable and prevents parsing or document.write() issues
+        iframe.srcdoc = rawCode;
+    });
+
+    const faSubjects = [
+        { name: "Biochemistry", start: 31, end: 92, pages: 62 },
+        { name: "Immunology", start: 93, end: 120, pages: 28 },
+        { name: "Microbiology", start: 121, end: 200, pages: 80 },
+        { name: "Pathology", start: 201, end: 226, pages: 26 },
+        { name: "Pharmacology", start: 227, end: 254, pages: 28 },
+        { name: "Public Health Sciences", start: 255, end: 278, pages: 24 },
+        { name: "Approaching the Organ Systems", start: 280, end: 282, pages: 3 },
+        { name: "Cardiovascular", start: 283, end: 328, pages: 46 },
+        { name: "Endocrine", start: 329, end: 362, pages: 34 },
+        { name: "Gastrointestinal", start: 363, end: 408, pages: 46 },
+        { name: "Hematology and Oncology", start: 409, end: 448, pages: 40 },
+        { name: "Musculoskeletal, Skin, Connective", start: 449, end: 498, pages: 50 },
+        { name: "Neurology and Special Senses", start: 499, end: 570, pages: 72 },
+        { name: "Psychiatry", start: 571, end: 596, pages: 26 },
+        { name: "Renal", start: 597, end: 630, pages: 34 },
+        { name: "Reproductive", start: 631, end: 678, pages: 48 },
+        { name: "Respiratory", start: 679, end: 708, pages: 30 }
+    ];
+
+    const usmleTopicsData = {
+        "Allergy & Immunology": [
+            "Anaphylaxis and allergic reactions [BnB+FA: 4h | UW: 4h | Total: 8h]",
+            "Miscellaneous [BnB+FA: 2h | UW: 2h | Total: 4h]",
+            "Autoimmune diseases [BnB+FA: 4h | UW: 4h | Total: 8h]",
+            "Transplant medicine [BnB+FA: 2h | UW: 2h | Total: 4h]",
+            "Immune deficiencies [BnB+FA: 5h | UW: 5h | Total: 10h]",
+            "Principles of immunology [BnB+FA: 7h | UW: 7h | Total: 14h]"
+        ],
+        "Dermatology": [
+            "Skin and soft tissue infections [BnB+FA: 5h | UW: 5h | Total: 10h]",
+            "Skin tumors and tumor-like lesions [BnB+FA: 5h | UW: 5h | Total: 10h]",
+            "Normal structure and function of skin [BnB+FA: 2h | UW: 2h | Total: 4h]",
+            "Inflammatory dermatoses and bullous diseases [BnB+FA: 6h | UW: 6h | Total: 12h]",
+            "Disorders of epidermal appendages [BnB+FA: 2h | UW: 2h | Total: 4h]",
+            "Miscellaneous [BnB+FA: 1h | UW: 1h | Total: 2h]"
+        ],
+        "Cardiovascular System": [
+            "Congenital heart disease [BnB+FA: 5h | UW: 6h | Total: 11h]",
+            "Aortic and peripheral artery diseases [BnB+FA: 6h | UW: 7h | Total: 13h]",
+            "Coronary heart disease [BnB+FA: 8h | UW: 10h | Total: 18h]",
+            "Valvular heart diseases [BnB+FA: 8h | UW: 9h | Total: 17h]",
+            "Myopericardial diseases [BnB+FA: 7h | UW: 8h | Total: 15h]",
+            "Cardiac arrhythmias [BnB+FA: 8h | UW: 10h | Total: 18h]",
+            "Cardiovascular drugs [BnB+FA: 5h | UW: 4h | Total: 9h]",
+            "Hypertension [BnB+FA: 5h | UW: 5h | Total: 10h]",
+            "Heart failure and shock [BnB+FA: 8h | UW: 8h | Total: 16h]",
+            "Normal structure and function of the cardiovascular system [BnB+FA: 8h | UW: 8h | Total: 16h]",
+            "Miscellaneous [BnB+FA: 2h | UW: 2h | Total: 4h]"
+        ],
+        "Pulmonary & Critical Care": [
+            "Pulmonary infections [BnB+FA: 8h | UW: 10h | Total: 18h]",
+            "Obstructive lung disease [BnB+FA: 7h | UW: 8h | Total: 15h]",
+            "Pulmonary vascular disease [BnB+FA: 4h | UW: 4h | Total: 8h]",
+            "Miscellaneous [BnB+FA: 2h | UW: 2h | Total: 4h]",
+            "Normal pulmonary structure and function [BnB+FA: 5h | UW: 5h | Total: 10h]",
+            "Critical care medicine [BnB+FA: 6h | UW: 7h | Total: 13h]",
+            "Lung cancer [BnB+FA: 3h | UW: 3h | Total: 6h]",
+            "Interstitial lung disease [BnB+FA: 5h | UW: 5h | Total: 10h]",
+            "Congenital and developmental anomalies [BnB+FA: 2h | UW: 2h | Total: 4h]",
+            "Sleep disorders [BnB+FA: 0.5h | UW: 0.5h | Total: 1h]"
+        ],
+        "Gastrointestinal & Nutrition": [
+            "Hepatic disorders [BnB+FA: 10h | UW: 11h | Total: 21h]",
+            "Biliary tract disorders [BnB+FA: 3h | UW: 3h | Total: 6h]",
+            "Tumors of the GI tract [BnB+FA: 5h | UW: 5h | Total: 10h]",
+            "Disorders of nutrition [BnB+FA: 3h | UW: 3h | Total: 6h]",
+            "Intestinal and colorectal disorders [BnB+FA: 10h | UW: 12h | Total: 22h]",
+            "Congenital and developmental anomalies [BnB+FA: 3h | UW: 3h | Total: 6h]",
+            "Normal structure and function of the GI tract [BnB+FA: 4h | UW: 4h | Total: 8h]",
+            "Gastroesophageal disorders [BnB+FA: 7h | UW: 8h | Total: 15h]",
+            "Miscellaneous [BnB+FA: 2h | UW: 2h | Total: 4h]",
+            "Pancreatic disorders [BnB+FA: 3h | UW: 3h | Total: 6h]"
+        ],
+        "Hematology & Oncology": [
+            "Hemostasis and thrombosis [BnB+FA: 5h | UW: 6h | Total: 11h]",
+            "White blood cell disorders [BnB+FA: 8h | UW: 9h | Total: 17h]",
+            "Platelet disorders [BnB+FA: 3h | UW: 3h | Total: 6h]",
+            "Red blood cell disorders [BnB+FA: 10h | UW: 12h | Total: 22h]",
+            "Normal hematologic structure and function [BnB+FA: 2h | UW: 2h | Total: 4h]",
+            "Principles of oncology [BnB+FA: 4h | UW: 4h | Total: 8h]",
+            "Transfusion medicine [BnB+FA: 1h | UW: 1h | Total: 2h]",
+            "Plasma cell disorders [BnB+FA: 1h | UW: 1h | Total: 2h]",
+            "Miscellaneous [BnB+FA: 1h | UW: 1h | Total: 2h]"
+        ],
+        "Renal, Urinary Systems & Electrolytes": [
+            "Glomerular diseases [BnB+FA: 7h | UW: 8h | Total: 15h]",
+            "Congenital and developmental anomalies [BnB+FA: 3h | UW: 3h | Total: 6h]",
+            "Cystic kidney diseases [BnB+FA: 1h | UW: 1h | Total: 2h]",
+            "Neoplasms of the kidneys and urinary tract [BnB+FA: 2h | UW: 2h | Total: 4h]",
+            "Diabetes insipidus [BnB+FA: 2h | UW: 2h | Total: 4h]",
+            "Chronic kidney disease [BnB+FA: 3h | UW: 3h | Total: 6h]",
+            "Bone metabolism [BnB+FA: 2h | UW: 2h | Total: 4h]",
+            "Fluid, electrolytes, and acid-base [BnB+FA: 8h | UW: 9h | Total: 17h]",
+            "Miscellaneous [BnB+FA: 2h | UW: 2h | Total: 4h]",
+            "Normal structure and function of the kidneys and urinary system [BnB+FA: 5h | UW: 5h | Total: 10h]",
+            "Nephrolithiasis and urinary tract obstruction [BnB+FA: 3h | UW: 3h | Total: 6h]",
+            "Acute kidney injury [BnB+FA: 4h | UW: 5h | Total: 9h]",
+            "Urinary incontinence [BnB+FA: 1h | UW: 1h | Total: 2h]"
+        ],
+        "Nervous System": [
+            "Cerebrovascular disease [BnB+FA: 9h | UW: 10h | Total: 19h]",
+            "Hydrocephalus [BnB+FA: 1h | UW: 1h | Total: 2h]",
+            "Neurodegenerative disorders and dementias [BnB+FA: 6h | UW: 6h | Total: 12h]",
+            "Spinal cord disorders [BnB+FA: 4h | UW: 4h | Total: 8h]",
+            "Disorders of peripheral nerves and muscles [BnB+FA: 10h | UW: 11h | Total: 21h]",
+            "CNS infections [BnB+FA: 5h | UW: 5h | Total: 10h]",
+            "Seizures and epilepsy [BnB+FA: 4h | UW: 5h | Total: 9h]",
+            "Congenital and developmental anomalies [BnB+FA: 5h | UW: 5h | Total: 10h]",
+            "Traumatic brain injuries [BnB+FA: 2h | UW: 2h | Total: 4h]",
+            "Sleep disorders [BnB+FA: 1h | UW: 1h | Total: 2h]",
+            "Headache [BnB+FA: 2h | UW: 2h | Total: 4h]",
+            "Normal structure and function of the nervous system [BnB+FA: 12h | UW: 12h | Total: 24h]",
+            "Miscellaneous [BnB+FA: 2h | UW: 2h | Total: 4h]",
+            "Tumors of the nervous system [BnB+FA: 3h | UW: 3h | Total: 6h]",
+            "Anesthesia [BnB+FA: 1h | UW: 1h | Total: 2h]",
+            "Demyelinating diseases [BnB+FA: 2h | UW: 2h | Total: 4h]"
+        ],
+        "Rheumatology/Orthopedics & Sports": [
+            "Arthritis and spondyloarthropathies [BnB+FA: 7h | UW: 8h | Total: 15h]",
+            "Autoimmune disorders and vasculitides [BnB+FA: 5h | UW: 6h | Total: 11h]",
+            "Miscellaneous [BnB+FA: 1h | UW: 1h | Total: 2h]",
+            "Bone/joint injuries and infections [BnB+FA: 5h | UW: 6h | Total: 11h]",
+            "Spinal disorders and back pain [BnB+FA: 1h | UW: 1h | Total: 2h]",
+            "Metabolic bone disorders [BnB+FA: 3h | UW: 3h | Total: 6h]",
+            "Congenital and developmental anomalies [BnB+FA: 2h | UW: 2h | Total: 4h]",
+            "Normal structure and function of the musculoskeletal system [BnB+FA: 5h | UW: 5h | Total: 10h]",
+            "Bone tumors and tumor-like lesions [BnB+FA: 2h | UW: 2h | Total: 4h]",
+            "Slipped Capital Femoral Epiphysis [BnB+FA: 0.5h | UW: 0.5h | Total: 1h]"
+        ],
+        "Infectious Diseases": [
+            "Viral infections [BnB+FA: 7h | UW: 8h | Total: 15h]",
+            "Tuberculosis [BnB+FA: 3h | UW: 3h | Total: 6h]",
+            "HIV and sexually transmitted infections [BnB+FA: 6h | UW: 6h | Total: 12h]",
+            "Parasitic and helminthic infections [BnB+FA: 4h | UW: 5h | Total: 9h]",
+            "Fungal infections [BnB+FA: 3h | UW: 3h | Total: 6h]",
+            "Bacterial infections [BnB+FA: 14h | UW: 16h | Total: 30h]",
+            "Antimicrobial drugs [BnB+FA: 7h | UW: 6h | Total: 13h]",
+            "Infection control [BnB+FA: 1h | UW: 1h | Total: 2h]",
+            "Miscellaneous [BnB+FA: 1h | UW: 1h | Total: 2h]"
+        ],
+        "Endocrine, Diabetes & Metabolism": [
+            "Obesity and dyslipidemia [BnB+FA: 2h | UW: 2h | Total: 4h]",
+            "Hypothalamus and pituitary disorders [BnB+FA: 4h | UW: 4h | Total: 8h]",
+            "Reproductive endocrinology [BnB+FA: 4h | UW: 4h | Total: 8h]",
+            "Endocrine tumors [BnB+FA: 4h | UW: 4h | Total: 8h]",
+            "Congenital and developmental anomalies [BnB+FA: 3h | UW: 3h | Total: 6h]",
+            "Adrenal disorders [BnB+FA: 4h | UW: 4h | Total: 8h]",
+            "Miscellaneous [BnB+FA: 2h | UW: 2h | Total: 4h]",
+            "Diabetes mellitus [BnB+FA: 8h | UW: 9h | Total: 17h]",
+            "Thyroid disorders [BnB+FA: 6h | UW: 7h | Total: 13h]",
+            "Normal structure and function of endocrine glands [BnB+FA: 2h | UW: 2h | Total: 4h]"
+        ],
+        "Female Reproductive System & Breast": [
+            "Genitourinary tract infections [BnB+FA: 3h | UW: 3h | Total: 6h]",
+            "Genital tract tumors and tumor-like lesions [BnB+FA: 5h | UW: 5h | Total: 10h]",
+            "Normal structure and function of the female reproductive system and breast [BnB+FA: 2h | UW: 2h | Total: 4h]",
+            "Congenital and developmental anomalies [BnB+FA: 2h | UW: 2h | Total: 4h]",
+            "Menstrual disorders and contraception [BnB+FA: 2h | UW: 2h | Total: 4h]",
+            "Breast disorders [BnB+FA: 2h | UW: 2h | Total: 4h]",
+            "Miscellaneous [BnB+FA: 1h | UW: 1h | Total: 2h]"
+        ],
+        "Male Reproductive System": [
+            "Normal structure and function of the male reproductive system [BnB+FA: 1h | UW: 1h | Total: 2h]",
+            "Disorders of the male reproductive system [BnB+FA: 8h | UW: 8h | Total: 16h]"
+        ],
+        "Pregnancy, Childbirth & Puerperium": [
+            "Disorders of pregnancy, childbirth, and puerperium [BnB+FA: 8h | UW: 8h | Total: 16h]",
+            "Normal pregnancy, childbirth, and puerperium [BnB+FA: 3h | UW: 2h | Total: 5h]"
+        ],
+        "Biostatistics & Epidemiology": [
+            "Probability and principles of testing [BnB+FA: 5h | UW: 5h | Total: 10h]",
+            "Study design and interpretation [BnB+FA: 7h | UW: 7h | Total: 14h]",
+            "Epidemiology and population health [BnB+FA: 4h | UW: 4h | Total: 8h]",
+            "Measures and distribution of data [BnB+FA: 2h | UW: 2h | Total: 4h]",
+            "Miscellaneous [BnB+FA: 1h | UW: 1h | Total: 2h]"
+        ],
+        "Ear, Nose & Throat (ENT)": ["General ENT Topics [BnB+FA: 8h | UW: 8h | Total: 16h]"],
+        "Psychiatric/Behavioral & Substance Use Disorder": [
+            "Psychotic disorders [BnB+FA: 4h | UW: 4h | Total: 8h]",
+            "Anxiety and trauma-related disorders [BnB+FA: 4h | UW: 4h | Total: 8h]",
+            "Substance use disorders [BnB+FA: 4h | UW: 4h | Total: 8h]",
+            "Mood disorders [BnB+FA: 5h | UW: 5h | Total: 10h]",
+            "Miscellaneous [BnB+FA: 2h | UW: 2h | Total: 4h]",
+            "Normal behavior and development [BnB+FA: 3h | UW: 3h | Total: 6h]",
+            "Eating disorders [BnB+FA: 2h | UW: 2h | Total: 4h]",
+            "Personality disorders [BnB+FA: 2h | UW: 2h | Total: 4h]",
+            "Neurodevelopmental disorders [BnB+FA: 3h | UW: 3h | Total: 6h]",
+            "Somatoform disorders [BnB+FA: 1h | UW: 1h | Total: 2h]"
+        ],
+        "Poisoning & Environmental Exposure": [
+            "Mercury toxicity [BnB+FA: 1h | UW: 1h | Total: 2h]",
+            "Toxicology [BnB+FA: 5h | UW: 5h | Total: 10h]",
+            "Environmental exposure [BnB+FA: 2h | UW: 2h | Total: 4h]"
+        ],
+        "Ophthalmology": [
+            "Normal structure and function of the eye and associated structures [BnB+FA: 1h | UW: 1h | Total: 2h]",
+            "Disorders of the eye and associated structures [BnB+FA: 6h | UW: 6h | Total: 12h]"
+        ],
+        "Social Sciences (Ethics/Legal/Professional)": [
+            "Healthcare policy and economics [BnB+FA: 2h | UW: 2h | Total: 4h]",
+            "Patient safety [BnB+FA: 2h | UW: 2h | Total: 4h]",
+            "Miscellaneous [BnB+FA: 1h | UW: 1h | Total: 2h]",
+            "Communication and interpersonal skills [BnB+FA: 7h | UW: 7h | Total: 14h]",
+            "Medical ethics and jurisprudence [BnB+FA: 4h | UW: 4h | Total: 8h]",
+            "System based-practice and quality improvement [BnB+FA: 1h | UW: 1h | Total: 2h]"
+        ],
+        "Miscellaneous (Multisystem)": ["General Multisystem Topics [BnB+FA: 5h | UW: 5h | Total: 10h]"],
+        "Biochemistry (General Principles)": [
+            "Cell and molecular biology [BnB+FA: 5h | UW: 4h | Total: 9h]",
+            "Amino acids, proteins, and enzymes [BnB+FA: 5h | UW: 5h | Total: 10h]",
+            "Bioenergetics and carbohydrate metabolism [BnB+FA: 6h | UW: 6h | Total: 12h]",
+            "Lipid metabolism [BnB+FA: 2h | UW: 2h | Total: 4h]",
+            "Miscellaneous [BnB+FA: 1h | UW: 1h | Total: 2h]"
+        ],
+        "Genetics (General Principles)": [
+            "Clinical genetics [BnB+FA: 5h | UW: 5h | Total: 10h]",
+            "DNA structure, replication, and repair [BnB+FA: 5h | UW: 5h | Total: 10h]",
+            "RNA structure, synthesis, and processing [BnB+FA: 3h | UW: 3h | Total: 6h]",
+            "Miscellaneous [BnB+FA: 1h | UW: 1h | Total: 2h]",
+            "Gene expression and regulation [BnB+FA: 2h | UW: 2h | Total: 4h]",
+            "Protein synthesis [BnB+FA: 1h | UW: 1h | Total: 2h]"
+        ],
+        "Microbiology (General Principles)": [
+            "Virology [BnB+FA: 3h | UW: 3h | Total: 6h]",
+            "Mycology [BnB+FA: 1h | UW: 1h | Total: 2h]",
+            "Bacteriology [BnB+FA: 4h | UW: 4h | Total: 8h]",
+            "Miscellaneous [BnB+FA: 1h | UW: 1h | Total: 2h]",
+            "Parasitology [BnB+FA: 1h | UW: 1h | Total: 2h]"
+        ],
+        "Pathology (General Principles)": [
+            "Cellular pathology [BnB+FA: 2h | UW: 2h | Total: 4h]",
+            "Neoplasia [BnB+FA: 8h | UW: 8h | Total: 16h]",
+            "Inflammation and repair [BnB+FA: 2h | UW: 2h | Total: 4h]"
+        ],
+        "Pharmacology (General Principles)": [
+            "Drug metabolism and toxicity [BnB+FA: 5h | UW: 5h | Total: 10h]",
+            "Pharmacokinetics [BnB+FA: 4h | UW: 4h | Total: 8h]",
+            "Drug receptors and pharmacodynamics [BnB+FA: 3h | UW: 3h | Total: 6h]",
+            "Miscellaneous [BnB+FA: 2h | UW: 2h | Total: 4h]"
+        ]
+    };
+    
+    const collegeTopicsData = ["attendance & portfolio", "osce", "theoretical", "final"];
+
+    let loggedPages = JSON.parse(localStorage.getItem('doctorX_faPages')) || [];
+    let collegeStatic = JSON.parse(localStorage.getItem('doctorX_collegeStatic')) || [
+        { id: 'dyn1', name: 'College Dynamic 1 file', done: false, time: null },
+        { id: 'stat1', name: 'College Static 1 file', done: false, time: null },
+        { id: 'theo1', name: 'College Theo 1 file', done: false, time: null }
+    ];
+    let collegeCustom = JSON.parse(localStorage.getItem('doctorX_collegeCustom')) || [];
+
+    const defaultCategories = [
+        "USMLE", "UWorld", "College", "Anki", "Medical Teaching Projects", 
+        "Clinical Data Analysis", "Medical Writing", "US Healthcare System", 
+        "Communication & Speaking", "Personal Branding", "Research", 
+        "Language Learning", "Programming", "Freelancing", "New Skills", 
+        "Recovery", "Islamic Studies", "Quran"
+    ];
+    const coreStudyCategories = ["USMLE", "UWorld", "College", "Anki"];
+
+    const getTodayKey = () => {
+        const d = new Date();
+        return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+    };
+    const todayKey = getTodayKey();
+
+    let allLogs = JSON.parse(localStorage.getItem('missionControlLogs')) || {};
+    let subtopicLogs = JSON.parse(localStorage.getItem('missionControlSubtopics')) || {};
+    let studyZoneData = JSON.parse(localStorage.getItem('missionControlZone')) || { isActive: false, lastActive: null };
+
+    if (!studyZoneData.lastActive) {
+        studyZoneData.lastActive = new Date().toISOString();
+        localStorage.setItem('missionControlZone', JSON.stringify(studyZoneData));
+    }
+
+    if (!allLogs[todayKey]) {
+        allLogs[todayKey] = {};
+        defaultCategories.forEach(cat => allLogs[todayKey][cat] = 0);
+    } else {
+        defaultCategories.forEach(cat => {
+            if (allLogs[todayKey][cat] === undefined) allLogs[todayKey][cat] = 0;
+        });
+    }
+
+    if (!subtopicLogs[todayKey]) subtopicLogs[todayKey] = {};
+
+    let timeData = allLogs[todayKey];
+    let currentDisplayDate = new Date();
+
+    // Chart instances
+    let zone24hChartInst = null;
+    let weeklyZonesChartInst = null;
+    let monthlyZonesChartInst = null;
+    let dailyMissionsChartInst = null;
+    let usmleCompletionChartInst = null;
+    let modalDayZoneChartInst = null;
+
+    function init() {
+        applyDayTheme();
+        initPinkDayCheckboxes();
+        renderFAPages();
+        renderCollegeTasks();
+        updateProgressBars();
+        renderZoneHistory();
+        updateStudyZoneUI();
+        renderReport();
+        renderCalendar();
+        
+        document.getElementById('timer-category').addEventListener('change', toggleSubtopicInput);
+        document.getElementById('manual-category').addEventListener('change', toggleSubtopicInput);
+        document.getElementById('timer-category').dispatchEvent(new Event('change'));
+        document.getElementById('manual-category').dispatchEvent(new Event('change'));
+
+        initCharts();
+        updateClock();
+        setInterval(updateClock, 1000);
+        setInterval(updateCharts, 30000); 
+    }
+
+    function initPinkDayCheckboxes() {
+        let pinkDays = JSON.parse(localStorage.getItem('doctorX_pinkDays')) || [4, 5];
+        const chks = document.querySelectorAll('.pink-day-chk');
+        chks.forEach(chk => {
+            chk.checked = pinkDays.includes(parseInt(chk.value));
+        });
+    }
+
+    window.handlePinkDaysUpdate = function() {
+        const chks = document.querySelectorAll('.pink-day-chk');
+        let selected = [];
+        chks.forEach(chk => {
+            if (chk.checked) selected.push(parseInt(chk.value));
+        });
+
+        if (selected.length > 2) {
+            alert("🔒 Bootcamp Protocol: You can select a maximum of 2 Pink Days per week!");
+            initPinkDayCheckboxes(); 
+            return;
+        }
+
+        localStorage.setItem('doctorX_pinkDays', JSON.stringify(selected));
+        applyDayTheme();
+        updateCharts();
+    };
+
+    function saveAllLogs() {
+        try {
+            localStorage.setItem('missionControlLogs', JSON.stringify(allLogs));
+            localStorage.setItem('missionControlSubtopics', JSON.stringify(subtopicLogs));
+            timeData = allLogs[todayKey] || {}; 
+            renderReport();
+            renderCalendar();
+            updateCharts();
+        } catch (e) {
+            console.error("UI Update Error after saving logs:", e);
+        }
+    }
+
+    function saveMissionTimeData() {
+        try {
+            allLogs[todayKey] = timeData;
+            localStorage.setItem('missionControlLogs', JSON.stringify(allLogs));
+            localStorage.setItem('missionControlSubtopics', JSON.stringify(subtopicLogs));
+            renderReport(); 
+            renderCalendar(); 
+            updateCharts();
+        } catch (e) {
+            console.error("UI Update Error after saving time:", e);
+        }
+    }
+
+    window.editLog = function(dateStr, category, subName, currentMins) {
+        const promptMsg = subName 
+            ? `Edit time for ${category} (${subName}) on ${dateStr}.\nEnter new total minutes (0 to remove):` 
+            : `Edit General time for ${category} on ${dateStr}.\nEnter new total minutes (0 to remove):`;
+            
+        const newMinsStr = prompt(promptMsg, currentMins);
+        if (newMinsStr === null || newMinsStr.trim() === "") return; 
+        
+        const newMins = parseInt(newMinsStr);
+        if (isNaN(newMins) || newMins < 0) return alert("Please enter a valid positive number.");
+
+        const diff = newMins - currentMins;
+        if (diff === 0) return; 
+
+        allLogs[dateStr][category] = (allLogs[dateStr][category] || 0) + diff;
+        if (allLogs[dateStr][category] <= 0) delete allLogs[dateStr][category];
+
+        if (subName) {
+            if (!subtopicLogs[dateStr]) subtopicLogs[dateStr] = {};
+            if (!subtopicLogs[dateStr][category]) subtopicLogs[dateStr][category] = {};
+            subtopicLogs[dateStr][category][subName] = (subtopicLogs[dateStr][category][subName] || 0) + diff;
+            if (subtopicLogs[dateStr][category][subName] <= 0) delete subtopicLogs[dateStr][category][subName];
+        }
+
+        saveAllLogs();
+        openDailyReport(dateStr); 
+    }
+
+    function getAllTimeSubtopicMins(category, subName) {
+        let total = 0;
+        for (const dKey in subtopicLogs) {
+            if (subtopicLogs[dKey][category] && subtopicLogs[dKey][category][subName]) {
+                total += subtopicLogs[dKey][category][subName];
+            }
+        }
+        return total;
+    }
+
+    function showRecommendedTime(prefix) {
+        const catNode = document.getElementById(`${prefix}-category`);
+        const subNode = document.getElementById(`${prefix}-subtopic`);
+        const displayNode = document.getElementById(`${prefix}-rec-time`);
+        
+        if (!catNode || !subNode || !displayNode) return;
+        
+        const cat = catNode.value;
+        let subText = "";
+        
+        if (subNode.selectedIndex >= 0 && subNode.options.length > 0) {
+            subText = subNode.options[subNode.selectedIndex].text;
+            if (subText === "-- Select Topic/Subtopic --") subText = "";
+        }
+        
+        if (subText && subText.includes("[BnB+FA:")) {
+            const match = subText.match(/\[(.*?)\]/);
+            const spentMins = getAllTimeSubtopicMins(cat, subText);
+            if (match) {
+                displayNode.innerHTML = `📌 <strong>Target:</strong> ${match[1]} | <strong>Spent All-Time:</strong> ${formatMins(spentMins)}`;
+                displayNode.style.display = 'block';
+                return;
+            }
+        }
+        displayNode.style.display = 'none';
+    }
+
+    function getZoneMinutesForPeriod(startMs, endMs) {
+        let onlineMins = 0;
+        let offlineMins = 0;
+        const now = Date.now();
+        const effectiveEndMs = Math.min(endMs, now);
+        if (startMs >= effectiveEndMs) return { online: 0, offline: 0 };
+
+        let zoneHistory = JSON.parse(localStorage.getItem('missionControlZoneHistory')) || [];
+        
+        const currentStartTime = new Date(studyZoneData.lastActive || now).getTime();
+        if (currentStartTime < effectiveEndMs) {
+            const overlapStart = Math.max(currentStartTime, startMs);
+            const durationMins = (effectiveEndMs - overlapStart) / (1000 * 60);
+            if (durationMins > 0) {
+                if (studyZoneData.isActive) onlineMins += durationMins;
+                else offlineMins += durationMins;
+            }
+        }
+
+        zoneHistory.forEach(item => {
+            const s = new Date(item.start).getTime();
+            const e = new Date(item.end).getTime();
+            if (e > startMs && s < effectiveEndMs) {
+                const overlapStart = Math.max(s, startMs);
+                const overlapEnd = Math.min(e, effectiveEndMs);
+                const durationMins = (overlapEnd - overlapStart) / (1000 * 60);
+                if (durationMins > 0) {
+                    if (item.type === "Study Zone") onlineMins += durationMins;
+                    else offlineMins += durationMins;
+                }
+            }
+        });
+
+        return { online: onlineMins, offline: offlineMins };
+    }
+
+    function getStartOfMonth() {
+        const d = new Date();
+        return new Date(d.getFullYear(), d.getMonth(), 1, 0, 0, 0, 0).getTime();
+    }
+
+    function initCharts() {
+        const chartOptions = {
+            responsive: true,
+            maintainAspectRatio: true,
+            plugins: {
+                legend: { position: 'bottom', labels: { color: '#ccc', font: { size: 11 }, padding: 8 } }
+            }
+        };
+
+        const ctx1 = document.getElementById('zone24hChart').getContext('2d');
+        zone24hChartInst = new Chart(ctx1, { type: 'pie', data: { labels: ['Online Study', 'Offline Study'], datasets: [{ data: [0, 1], backgroundColor: ['#689f38', '#8b0000'], borderWidth: 1, borderColor: '#1e2019' }] }, options: chartOptions });
+
+        const ctx2 = document.getElementById('weeklyZonesChart').getContext('2d');
+        weeklyZonesChartInst = new Chart(ctx2, { type: 'pie', data: { labels: ['Online Study', 'Offline Study'], datasets: [{ data: [0, 1], backgroundColor: ['#689f38', '#8b0000'], borderWidth: 1, borderColor: '#1e2019' }] }, options: chartOptions });
+
+        const ctx3 = document.getElementById('monthlyZonesChart').getContext('2d');
+        monthlyZonesChartInst = new Chart(ctx3, { type: 'pie', data: { labels: ['Online Study', 'Offline Study'], datasets: [{ data: [0, 1], backgroundColor: ['#689f38', '#8b0000'], borderWidth: 1, borderColor: '#1e2019' }] }, options: chartOptions });
+
+        const ctx4 = document.getElementById('dailyMissionsChart').getContext('2d');
+        dailyMissionsChartInst = new Chart(ctx4, { type: 'pie', data: { labels: ['No Tasks Logged'], datasets: [{ data: [1], backgroundColor: ['#3e4c35'], borderWidth: 1, borderColor: '#1e2019' }] }, options: chartOptions });
+
+        const ctx5 = document.getElementById('usmleCompletionChart').getContext('2d');
+        usmleCompletionChartInst = new Chart(ctx5, { type: 'pie', data: { labels: ['Completed Pages', 'Remaining Target'], datasets: [{ data: [0, 28], backgroundColor: ['#689f38', '#8b0000'], borderWidth: 1, borderColor: '#1e2019' }] }, options: chartOptions });
+
+        updateCharts();
+    }
+
+    function updateCharts() {
+        if (!zone24hChartInst || !weeklyZonesChartInst || !monthlyZonesChartInst || !dailyMissionsChartInst || !usmleCompletionChartInst) return;
+        const now = Date.now();
+        const bodyHasPink = document.body.classList.contains('pink-theme');
+        const onlineColor = bodyHasPink ? '#4caf50' : '#689f38';
+        const offlineColor = bodyHasPink ? '#f44336' : '#8b0000';
+        const borderColor = bodyHasPink ? '#1e1e2f' : '#1e2019';
+
+        const twentyFourHoursAgo = now - (24 * 60 * 60 * 1000);
+        const zone24Mins = getZoneMinutesForPeriod(twentyFourHoursAgo, now);
+        let pureWork24h = Object.values(timeData || {}).reduce((a, b) => a + b, 0);
+        let eff24h = zone24Mins.online > 0 ? Math.min(100, Math.round((pureWork24h / zone24Mins.online) * 100)) : 0;
+        
+        document.getElementById('zone24hEfficiencyDisplay').innerHTML = `⚡ Pure Work: <span style='color:#fff;'>${eff24h}%</span> (${formatMins(pureWork24h)} / ${formatMins(Math.round(zone24Mins.online))})`;
+        zone24hChartInst.data.labels = [`Online (${formatMins(Math.round(zone24Mins.online))})`, `Offline (${formatMins(Math.round(zone24Mins.offline))})`];
+        zone24hChartInst.data.datasets[0].data = [Math.max(1, Math.round(zone24Mins.online)), Math.round(zone24Mins.offline)];
+        zone24hChartInst.data.datasets[0].backgroundColor = [onlineColor, offlineColor];
+        zone24hChartInst.data.datasets[0].borderColor = borderColor;
+        zone24hChartInst.update();
+
+        const startOfWeekMs = getStartOfWeek();
+        const weeklyZoneMins = getZoneMinutesForPeriod(startOfWeekMs, now);
+        let weeklyPureWorkMins = 0;
+        for (const [dKey, cats] of Object.entries(allLogs)) {
+            const dMs = new Date(dKey + "T00:00:00").getTime();
+            if (dMs >= startOfWeekMs) weeklyPureWorkMins += Object.values(cats || {}).reduce((a, b) => a + b, 0);
+        }
+        let weeklyEff = weeklyZoneMins.online > 0 ? Math.min(100, Math.round((weeklyPureWorkMins / weeklyZoneMins.online) * 100)) : 0;
+        
+        document.getElementById('weeklyEfficiencyDisplay').innerHTML = `⚡ Pure Work: <span style='color:#fff;'>${weeklyEff}%</span> (${formatMins(weeklyPureWorkMins)} / ${formatMins(Math.round(weeklyZoneMins.online))})`;
+        weeklyZonesChartInst.data.labels = [`Online (${formatMins(Math.round(weeklyZoneMins.online))})`, `Offline (${formatMins(Math.round(weeklyZoneMins.offline))})`];
+        weeklyZonesChartInst.data.datasets[0].data = [Math.max(1, Math.round(weeklyZoneMins.online)), Math.round(weeklyZoneMins.offline)];
+        weeklyZonesChartInst.data.datasets[0].backgroundColor = [onlineColor, offlineColor];
+        weeklyZonesChartInst.data.datasets[0].borderColor = borderColor;
+        weeklyZonesChartInst.update();
+
+        const startOfMonthMs = getStartOfMonth();
+        const monthlyZoneMins = getZoneMinutesForPeriod(startOfMonthMs, now);
+        let monthlyPureWorkMins = 0;
+        for (const [dKey, cats] of Object.entries(allLogs)) {
+            const dMs = new Date(dKey + "T00:00:00").getTime();
+            if (dMs >= startOfMonthMs) monthlyPureWorkMins += Object.values(cats || {}).reduce((a, b) => a + b, 0);
+        }
+        let monthlyEff = monthlyZoneMins.online > 0 ? Math.min(100, Math.round((monthlyPureWorkMins / monthlyZoneMins.online) * 100)) : 0;
+        
+        document.getElementById('monthlyEfficiencyDisplay').innerHTML = `⚡ Pure Work: <span style='color:#fff;'>${monthlyEff}%</span> (${formatMins(monthlyPureWorkMins)} / ${formatMins(Math.round(monthlyZoneMins.online))})`;
+        monthlyZonesChartInst.data.labels = [`Online (${formatMins(Math.round(monthlyZoneMins.online))})`, `Offline (${formatMins(Math.round(monthlyZoneMins.offline))})`];
+        monthlyZonesChartInst.data.datasets[0].data = [Math.max(1, Math.round(monthlyZoneMins.online)), Math.round(monthlyZoneMins.offline)];
+        monthlyZonesChartInst.data.datasets[0].backgroundColor = [onlineColor, offlineColor];
+        monthlyZonesChartInst.data.datasets[0].borderColor = borderColor;
+        monthlyZonesChartInst.update();
+
+        const labels = [], dataVals = [];
+        let colors = bodyHasPink ? ['#2196f3', '#ff9800', '#9c27b0', '#4caf50', '#e91e63', '#03dac6', '#fbc02d', '#f44336', '#8d6e63', '#607d8b'] : ['#556b2f', '#d4af37', '#ff8f00', '#689f38', '#cddc39', '#5d4037', '#8b0000', '#424242', '#827717', '#9e9d24'];
+        let colorIdx = 0;
+        const todaySubtopics = subtopicLogs[todayKey] || {}, todayTotals = allLogs[todayKey] || {};
+
+        for (const [cat, totalMins] of Object.entries(todayTotals)) {
+            if (totalMins > 0) {
+                const catSubs = todaySubtopics[cat];
+                if (catSubs && Object.keys(catSubs).length > 0) {
+                    let subSum = 0;
+                    for (const [subName, subMins] of Object.entries(catSubs)) {
+                        if (subMins > 0) { labels.push(`${cat} (${subName})`); dataVals.push(subMins); subSum += subMins; }
+                    }
+                    const remainder = totalMins - subSum;
+                    if (remainder > 0) { labels.push(`${cat} (General)`); dataVals.push(remainder); }
+                } else { labels.push(cat); dataVals.push(totalMins); }
+            }
+        }
+
+        if (labels.length === 0) {
+            dailyMissionsChartInst.data.labels = ['No Tasks Logged Today'];
+            dailyMissionsChartInst.data.datasets[0].data = [1];
+            dailyMissionsChartInst.data.datasets[0].backgroundColor = bodyHasPink ? ['#333'] : ['#3e4c35'];
+        } else {
+            dailyMissionsChartInst.data.labels = labels;
+            dailyMissionsChartInst.data.datasets[0].data = dataVals;
+            dailyMissionsChartInst.data.datasets[0].backgroundColor = labels.map(() => colors[(colorIdx++) % colors.length]);
+            dailyMissionsChartInst.data.datasets[0].borderColor = borderColor;
+        }
+        dailyMissionsChartInst.update();
+
+        const weeklyPagesCount = loggedPages.filter(p => p.timestamp >= startOfWeekMs).length;
+        const remainingPages = Math.max(0, 28 - weeklyPagesCount);
+        usmleCompletionChartInst.data.datasets[0].data = [weeklyPagesCount, remainingPages];
+        usmleCompletionChartInst.data.datasets[0].backgroundColor = bodyHasPink ? ['#03dac6', '#cf6679'] : ['#689f38', '#8b0000'];
+        usmleCompletionChartInst.data.datasets[0].borderColor = borderColor;
+        if (weeklyPagesCount === 0 && remainingPages === 0) usmleCompletionChartInst.data.datasets[0].data = [0, 1];
+        usmleCompletionChartInst.update();
+    }
+
+    function applyDayTheme() {
+        const day = new Date().getDay();
+        let pinkDays = JSON.parse(localStorage.getItem('doctorX_pinkDays')) || [4, 5]; 
+        
+        const isPinkDay = pinkDays.includes(day);
+
+        if (isPinkDay) {
+            document.body.classList.add('pink-theme');
+            document.querySelector('meta[name="theme-color"]').setAttribute("content", "#e91e63");
+            
+            document.querySelectorAll('.content-lockable').forEach(el => el.style.display = 'block');
+            document.getElementById('bootcamp-lock-notice').style.display = 'none';
+        } else {
+            document.body.classList.remove('pink-theme');
+            document.querySelector('meta[name="theme-color"]').setAttribute("content", "#4b5320");
+            
+            document.querySelectorAll('.content-lockable').forEach(el => el.style.display = 'none');
+            document.getElementById('bootcamp-lock-notice').style.display = 'block';
+        }
+    }
+
+    function updateSubtopicDropdown(selectElement, category) {
+        const currentVal = selectElement.value;
+        selectElement.innerHTML = '<option value="">-- Select Topic/Subtopic --</option>';
+        if (category === 'USMLE' || category === 'UWorld') {
+            for (const [topic, subtopics] of Object.entries(usmleTopicsData)) {
+                const optGroup = document.createElement('optgroup');
+                optGroup.label = topic;
+                subtopics.forEach(sub => {
+                    const opt = document.createElement('option');
+                    opt.value = `${topic} - ${sub}`; opt.textContent = sub;
+                    optGroup.appendChild(opt);
+                });
+                selectElement.appendChild(optGroup);
+            }
+            selectElement.style.display = 'block';
+        } else if (category === 'College') {
+            collegeTopicsData.forEach(sub => {
+                const opt = document.createElement('option');
+                opt.value = sub; opt.textContent = sub.charAt(0).toUpperCase() + sub.slice(1);
+                selectElement.appendChild(opt);
+            });
+            selectElement.style.display = 'block';
+        } else {
+            selectElement.style.display = 'none';
+        }
+        if (currentVal) {
+            for (let i = 0; i < selectElement.options.length; i++) {
+                if (selectElement.options[i].value === currentVal) { selectElement.selectedIndex = i; break; }
+            }
+        }
+    }
+
+    function toggleSubtopicInput(e) {
+        const val = e.target.value;
+        if (e.target.id === 'timer-category') {
+            updateSubtopicDropdown(document.getElementById('timer-subtopic'), val);
+            showRecommendedTime('timer');
+        } else if (e.target.id === 'manual-category') {
+            updateSubtopicDropdown(document.getElementById('manual-subtopic'), val);
+            showRecommendedTime('manual');
+        }
+    }
+
+    function updateClock() {
+        const now = new Date();
+        const options = { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' };
+        applyDayTheme();
+        document.getElementById('current-date').innerHTML = `${now.toLocaleDateString('en-US', options)} &nbsp;|&nbsp; <strong>Week ${getWeekNumber(now)}</strong>`;
+        document.getElementById('current-time').textContent = now.toLocaleTimeString('en-US', { hour: '2-digit', minute: '2-digit', second:'2-digit' });
+        
+        if (studyZoneData.lastActive) {
+            const last = new Date(studyZoneData.lastActive);
+            const diffSecs = Math.floor((now - last) / 1000);
+            const h = Math.floor(diffSecs / 3600), m = Math.floor((diffSecs % 3600) / 60), s = diffSecs % 60;
+            const timeStr = `${h}h ${m}m ${s}s`;
+            const durationEl = document.getElementById('zone-duration');
+            if (studyZoneData.isActive) {
+                durationEl.innerHTML = `🟢 Online for: ${timeStr}`; durationEl.style.color = "var(--success)";
+            } else {
+                durationEl.innerHTML = `🔴 Offline for: ${timeStr}`; durationEl.style.color = "var(--danger-color)";
+            }
+        }
+    }
+
+    function getWeekNumber(d) {
+        const start = new Date(d.getFullYear(), 0, 1);
+        return Math.floor((((d - start) / 86400000) + start.getDay() + 1) / 7);
+    }
+
+    function getStartOfWeek() {
+        const d = new Date();
+        const day = d.getDay();
+        const diff = d.getDate() - day + (day === 0 ? -6 : 1);
+        const start = new Date(d.setDate(diff));
+        start.setHours(0,0,0,0);
+        return start.getTime();
+    }
+
+    function getCurrentTimeShort() {
+        return new Date().toLocaleTimeString('en-US', { hour: '2-digit', minute: '2-digit', weekday: 'short' });
+    }
+
+    function toggleFATable() {
+        const div = document.getElementById('faContentTableDiv');
+        div.style.display = div.style.display === 'block' ? 'none' : 'block';
+    }
+
+    function getSubjectForPage(page) {
+        for (let sub of faSubjects) { if (page >= sub.start && page <= sub.end) return sub.name; }
+        return "Unknown Section";
+    }
+
+    function addFAPage() {
+        const pageInput = document.getElementById('pageInput');
+        const input = pageInput.value.trim();
+        if (!input) return alert("Please enter a page number or page range.");
+
+        if (input.includes("-")) {
+            const parts = input.split("-");
+            if (parts.length !== 2) return alert("Invalid page range.");
+            const start = parseInt(parts[0].trim());
+            const end = parseInt(parts[1].trim());
+            if (isNaN(start) || isNaN(end) || start > end) return alert("Invalid page range.");
+            for (let pageNum = start; pageNum <= end; pageNum++) {
+                if (loggedPages.find(p => p.page === pageNum)) continue;
+                loggedPages.push({ page: pageNum, subject: getSubjectForPage(pageNum), bnb: false, anki: false, uworld: false, timeAdded: getCurrentTimeShort(), timestamp: Date.now() });
+            }
+        } else {
+            const pageNum = parseInt(input);
+            if (!pageNum || isNaN(pageNum)) return alert("Please enter a valid page number.");
+            if (loggedPages.find(p => p.page === pageNum)) return alert("Page already logged!");
+            loggedPages.push({ page: pageNum, subject: getSubjectForPage(pageNum), bnb: false, anki: false, uworld: false, timeAdded: getCurrentTimeShort(), timestamp: Date.now() });
+        }
+        pageInput.value = '';
+        saveFADailyData(); renderFAPages(); updateProgressBars(); updateCharts();
+    }
+
+    function toggleFACheckbox(page, type) {
+        const pageObj = loggedPages.find(p => p.page === page);
+        if (pageObj) { pageObj[type] = !pageObj[type]; saveFADailyData(); }
+    }
+
+    function deleteFAPage(page) {
+        loggedPages = loggedPages.filter(p => p.page !== page);
+        saveFADailyData(); renderFAPages(); updateProgressBars(); updateCharts();
+    }
+
+    function renderFAPages() {
+        const tbody = document.getElementById('faTableBody');
+        tbody.innerHTML = '';
+        loggedPages.sort((a, b) => a.page - b.page).forEach(p => {
+            const timeStr = p.timeAdded ? `<span class="timestamp">${p.timeAdded}</span>` : '';
+            tbody.innerHTML += `
+                <tr>
+                    <td><strong>${p.page}</strong></td><td>${p.subject}</td><td>${timeStr}</td>
+                    <td class="checkbox-cell"><input type="checkbox" ${p.bnb ? 'checked' : ''} onchange="toggleFACheckbox(${p.page}, 'bnb')"></td>
+                    <td class="checkbox-cell"><input type="checkbox" ${p.anki ? 'checked' : ''} onchange="toggleFACheckbox(${p.page}, 'anki')"></td>
+                    <td class="checkbox-cell"><input type="checkbox" ${p.uworld ? 'checked' : ''} onchange="toggleFACheckbox(${p.page}, 'uworld')"></td>
+                    <td><button class="delete-btn" onclick="deleteFAPage(${p.page})">X</button></td>
+                </tr>`;
+        });
+    }
+
+    function renderFATableWithProgress() {
+        const tbody = document.getElementById('refTableBody');
+        tbody.innerHTML = '';
+        let totalFAPages = 0, totalLoggedFAPages = 0;
+        faSubjects.forEach(sub => {
+            const loggedInSub = loggedPages.filter(p => p.page >= sub.start && p.page <= sub.end).length;
+            const percent = Math.round((loggedInSub / sub.pages) * 100);
+            totalFAPages += sub.pages; totalLoggedFAPages += loggedInSub;
+            tbody.innerHTML += `
+                <tr>
+                    <td>${sub.name}</td><td>${sub.start} - ${sub.end}</td><td style="text-align: center;">${loggedInSub} / ${sub.pages}</td>
+                    <td><div class="mini-bar"><div class="mini-bar-fill" style="width: ${percent > 100 ? 100 : percent}%;"></div></div><span style="font-size: 0.85rem;">${percent}%</span></td>
+                </tr>`;
+        });
+        const overallPercent = Math.round((totalLoggedFAPages / totalFAPages) * 100) || 0;
+        tbody.innerHTML += `
+            <tr style="font-weight: bold; background: rgba(0,0,0,0.4); border-top: 2px solid var(--accent-color);">
+                <td colspan="2" style="text-align: right; color: var(--accent-color);">Overall FA Progress:</td>
+                <td style="text-align: center; color: var(--accent-color);">${totalLoggedFAPages} / ${totalFAPages}</td>
+                <td><div class="mini-bar"><div class="mini-bar-fill" style="width: ${overallPercent > 100 ? 100 : overallPercent}%; background: var(--accent-color);"></div></div><span style="color: var(--accent-color); font-size: 0.85rem;">${overallPercent}%</span></td>
+            </tr>`;
+        let overallEmoji = "🧱🗽 (Foundation Phase)";
+        if (overallPercent >= 100) overallEmoji = "🗽🎆🇺🇸 (USMLE Dream Achieved!)";
+        else if (overallPercent >= 75) overallEmoji = "🗽✨ (City in Sight)";
+        else if (overallPercent >= 50) overallEmoji = "🚢🗽 (Crossing the Atlantic)";
+        else if (overallPercent > 0) overallEmoji = "🗺️🗽 (Planning the Journey)";
+        else overallEmoji = "🗽 (Start your journey)";
+        document.getElementById('overall-emoji').innerText = overallEmoji;
+    }
+
+    function handleTaskToggle(task) {
+        task.done = !task.done; task.time = task.done ? getCurrentTimeShort() : null;
+        saveFADailyData(); renderCollegeTasks(); updateProgressBars();
+    }
+
+    function toggleCollegeStatic(id) { const task = collegeStatic.find(t => t.id === id); if(task) handleTaskToggle(task); }
+    function toggleCollegeCustom(id) { const task = collegeCustom.find(t => t.id === id); if(task) handleTaskToggle(task); }
+
+    function addCustomCollegeTask() {
+        const input = document.getElementById('customTaskInput');
+        const val = input.value.trim();
+        if (!val) return;
+        collegeCustom.push({ id: Date.now(), name: val, done: false, time: null });
+        input.value = ''; saveFADailyData(); renderCollegeTasks(); updateProgressBars();
+    }
+
+    function deleteCollegeCustomTask(id) {
+        collegeCustom = collegeCustom.filter(t => t.id !== id);
+        saveFADailyData(); renderCollegeTasks(); updateProgressBars();
+    }
+
+    function resetDailyTasks() {
+        if(confirm("Start a new day? This will reset all FOMSCU task checkmarks.")) {
+            collegeStatic.forEach(t => { t.done = false; t.time = null; });
+            collegeCustom.forEach(t => { t.done = false; t.time = null; });
+            saveFADailyData(); renderCollegeTasks(); updateProgressBars();
+        }
+    }
+
+    function renderCollegeTasks() {
+        const renderTask = (t, isCustom) => `
+            <div class="task-item">
+                <input type="checkbox" ${t.done ? 'checked' : ''} onchange="${isCustom ? `toggleCollegeCustom(${t.id})` : `toggleCollegeStatic('${t.id}')`}">
+                <span style="margin-left: 10px; ${t.done ? 'text-decoration: line-through; color: #888;' : ''}">${t.name}</span>
+                ${t.time ? `<span class="timestamp">Done at: ${t.time}</span>` : ''}
+                ${isCustom ? `<button class="delete-btn" onclick="deleteCollegeCustomTask(${t.id})">X</button>` : ''}
+            </div>`;
+        document.getElementById('staticCollegeTasks').innerHTML = collegeStatic.map(t => renderTask(t, false)).join('');
+        document.getElementById('customCollegeTasks').innerHTML = collegeCustom.map(t => renderTask(t, true)).join('');
+    }
+
+    function updateProgressBars() {
+        loggedPages.forEach(p => { if (!p.timestamp) p.timestamp = Date.now(); });
+        const startOfWeek = getStartOfWeek();
+        const weeklyPagesCount = loggedPages.filter(p => p.timestamp >= startOfWeek).length;
+        let currentDayIndex = new Date().getDay() - 1;
+        if (currentDayIndex === -1) currentDayIndex = 6;
+        const dailyMax = [6, 6, 5, 2, 2, 2, 5];
+        let expectedCumulative = 0;
+        for(let i = 0; i <= currentDayIndex; i++) expectedCumulative += dailyMax[i];
+        if(expectedCumulative === 0) expectedCumulative = 1;
+        const performanceRatio = weeklyPagesCount / expectedCumulative;
+        
+        let weeklyEmoji = "🛌🗽 (Off Track)";
+        if (performanceRatio >= 1.0) weeklyEmoji = "🗽🔥 (On Target!)";
+        else if (performanceRatio >= 0.75) weeklyEmoji = "🏃🗽 (Catching Up)";
+        else if (performanceRatio >= 0.5) weeklyEmoji = "🚶🗽 (Lagging)";
+        else if (weeklyPagesCount > 0) weeklyEmoji = "🧳🗽 (Start Moving)";
+
+        document.getElementById('weekly-emoji').innerText = weeklyEmoji;
+        let usmlePercent = Math.round((weeklyPagesCount / 28) * 100);
+        document.getElementById('faCountWeekly').innerText = weeklyPagesCount;
+        document.getElementById('usmlePercent').innerText = `${usmlePercent}%`;
+        const barElement = document.getElementById('usmleBar');
+        barElement.style.width = `${usmlePercent > 100 ? 100 : usmlePercent}%`;
+        if (weeklyPagesCount >= expectedCumulative) barElement.style.background = "var(--success)";
+        else if (performanceRatio >= 0.5) barElement.style.background = "var(--fomscu-color)";
+        else barElement.style.background = "var(--danger-color)";
+
+        renderFATableWithProgress();
+        const totalCollege = collegeStatic.length + collegeCustom.length;
+        const doneCollege = [...collegeStatic, ...collegeCustom].filter(t => t.done).length;
+        let fomscuPercent = totalCollege === 0 ? 0 : Math.round((doneCollege / totalCollege) * 100);
+        document.getElementById('collegeCount').innerText = doneCollege;
+        document.getElementById('collegeTotal').innerText = totalCollege;
+        document.getElementById('fomscuPercent').innerText = `${fomscuPercent}%`;
+        document.getElementById('fomscuBar').style.width = `${fomscuPercent}%`;
+        updateCharts();
+    }
+
+    function saveFADailyData() {
+        localStorage.setItem('doctorX_faPages', JSON.stringify(loggedPages));
+        localStorage.setItem('doctorX_collegeStatic', JSON.stringify(collegeStatic));
+        localStorage.setItem('doctorX_collegeCustom', JSON.stringify(collegeCustom));
+    }
+
+    function renderZoneHistory() {
+        const tableEl = document.getElementById('zone-history-table');
+        let zoneHistory = JSON.parse(localStorage.getItem('missionControlZoneHistory')) || [];
+        if (zoneHistory.length === 0) {
+            tableEl.innerHTML = '<tr><td style="text-align:center; color:#666; padding: 15px;">No sessions recorded.</td></tr>';
+            return;
+        }
+        const groupedHistory = {};
+        zoneHistory.forEach(item => {
+            const dateObj = new Date(item.start);
+            const dateStr = dateObj.toLocaleDateString('en-US', { weekday: 'short', day: 'numeric', month: 'short', year: 'numeric' });
+            if (!groupedHistory[dateStr]) groupedHistory[dateStr] = [];
+            groupedHistory[dateStr].push(item);
+        });
+        let html = '';
+        for (const [date, items] of Object.entries(groupedHistory)) {
+            html += `<tr style="background-color: rgba(0,0,0,0.3);"><th colspan="4" style="text-align: left; padding: 8px; color: var(--accent-color); border-top: 1px solid var(--border-color);">${date}</th></tr>`;
+            html += `<tr style="color: #aaa; font-size: 0.8rem;"><th>Status</th><th>Start</th><th>End</th><th>Duration</th></tr>`;
+            items.forEach(item => {
+                const startD = new Date(item.start).toLocaleTimeString([], {hour: '2-digit', minute:'2-digit'});
+                const endD = new Date(item.end).toLocaleTimeString([], {hour: '2-digit', minute:'2-digit'});
+                const badge = item.type === "Study Zone" ? '🟢 Online' : '🔴 Offline';
+                const color = item.type === "Study Zone" ? 'var(--success)' : 'var(--danger-color)';
+                html += `<tr><td style="color: ${color}; font-weight: bold;">${badge}</td><td>${startD}</td><td>${endD}</td><td>${item.duration}</td></tr>`;
+            });
+        }
+        tableEl.innerHTML = html;
+    }
+
+    function updateStudyZoneUI() {
+        const btn = document.getElementById('toggle-zone-btn');
+        const status = document.getElementById('study-zone-status');
+        const lastActive = document.getElementById('last-active-time');
+        if (studyZoneData.isActive) {
+            status.innerHTML = `<strong>Status:</strong> <span style="color: var(--success);">🟢 In Study Zone</span>`;
+            btn.textContent = "Exit Study Zone"; btn.className = "btn-stop";
+            if (studyZoneData.lastActive) lastActive.innerHTML = `Entered at: ${new Date(studyZoneData.lastActive).toLocaleTimeString()}`;
+        } else {
+            status.innerHTML = `<strong>Status:</strong> <span style="color: var(--danger-color);">🔴 Offline</span>`;
+            btn.textContent = "Enter Study Zone"; btn.className = "btn-start";
+            if (studyZoneData.lastActive) lastActive.innerHTML = `Went Offline at: ${new Date(studyZoneData.lastActive).toLocaleTimeString()}`;
+        }
+    }
+
+    function toggleStudyZone() {
+        const now = new Date();
+        const previousState = studyZoneData.isActive ? "Study Zone" : "Offline";
+        const startTime = new Date(studyZoneData.lastActive || now);
+        const diffSecs = Math.floor((now - startTime) / 1000);
+        const h = Math.floor(diffSecs / 3600), m = Math.floor((diffSecs % 3600) / 60), s = diffSecs % 60;
+        if (diffSecs > 1) {
+            let zoneHistory = JSON.parse(localStorage.getItem('missionControlZoneHistory')) || [];
+            zoneHistory.unshift({ type: previousState, start: startTime.toISOString(), end: now.toISOString(), duration: `${h}h ${m}m ${s}s` });
+            if (zoneHistory.length > 50) zoneHistory.pop();
+            localStorage.setItem('missionControlZoneHistory', JSON.stringify(zoneHistory));
+        }
+        studyZoneData.isActive = !studyZoneData.isActive;
+        studyZoneData.lastActive = now.toISOString();
+        localStorage.setItem('missionControlZone', JSON.stringify(studyZoneData));
+        updateStudyZoneUI(); renderZoneHistory(); updateClock(); updateCharts();
+    }
+
+    function formatMins(mins) { return Math.floor(mins / 60) > 0 ? `${Math.floor(mins / 60)}h ${mins % 60}m` : `${mins % 60}m`; }
+
+    function logSubtopicData(category, subtopicName, minutes) {
+        if (!subtopicName) return; 
+        if (!subtopicLogs[todayKey]) subtopicLogs[todayKey] = {};
+        if (!subtopicLogs[todayKey][category]) subtopicLogs[todayKey][category] = {};
+        subtopicLogs[todayKey][category][subtopicName] = (subtopicLogs[todayKey][category][subtopicName] || 0) + minutes;
+    }
+
+    // ==== MODIFIED: Collapsible Mission Detailed Report ====
+    function renderReport() {
+        const tbody = document.getElementById('report-body');
+        tbody.innerHTML = '';
+        let distinctCategories = new Set(defaultCategories);
+        for (const dateKey in allLogs) { Object.keys(allLogs[dateKey]).forEach(cat => distinctCategories.add(cat)); }
+
+        const timerSelect = document.getElementById('timer-category');
+        const manualSelect = document.getElementById('manual-category');
+        const currentTimerVal = timerSelect.value, currentManualVal = manualSelect.value;
+        timerSelect.innerHTML = ''; manualSelect.innerHTML = '';
+
+        distinctCategories.forEach(category => {
+            const opt1 = document.createElement('option');
+            opt1.value = category; opt1.textContent = defaultCategories.includes(category) ? category : `${category} (Custom)`;
+            timerSelect.appendChild(opt1);
+            const opt2 = document.createElement('option');
+            opt2.value = category; opt2.textContent = defaultCategories.includes(category) ? category : `${category} (Custom)`;
+            manualSelect.appendChild(opt2);
+
+            let todayMinutes = timeData[category] || 0, allTimeMinutes = 0, subtopicsData = {}; 
+            for (const dateKey in allLogs) { if (allLogs[dateKey][category]) allTimeMinutes += allLogs[dateKey][category]; }
+            for (const dateKey in subtopicLogs) {
+                if (subtopicLogs[dateKey][category]) {
+                    for (const [subName, subMins] of Object.entries(subtopicLogs[dateKey][category])) {
+                        if (!subtopicsData[subName]) subtopicsData[subName] = { today: 0, total: 0 };
+                        subtopicsData[subName].total += subMins;
+                        if (dateKey === todayKey) subtopicsData[subName].today += subMins;
+                    }
+                }
+            }
+            
+            if (allTimeMinutes > 0 || defaultCategories.includes(category)) { 
+                const catId = category.replace(/[^a-zA-Z0-9]/g, '-').toLowerCase();
+                const hasSubtopics = Object.keys(subtopicsData).length > 0;
+                
+                const tr = document.createElement('tr');
+                if (coreStudyCategories.some(c => category.includes(c))) tr.className = "row-pink";
+                
+                if (hasSubtopics) {
+                    tr.style.cursor = "pointer";
+                    tr.title = "Click to expand/collapse subtopics";
+                    tr.onclick = function() {
+                        const rows = document.querySelectorAll(`.sub-${catId}`);
+                        const icon = this.querySelector('.toggle-icon');
+                        let isHidden = rows[0].style.display === 'none';
+                        rows.forEach(r => r.style.display = isHidden ? 'table-row' : 'none');
+                        icon.textContent = isHidden ? '▼' : '▶';
+                    };
+                }
+
+                let iconHtml = hasSubtopics ? `<span class="toggle-icon" style="display:inline-block; width:20px; color:var(--accent-color);">▼</span>` : `<span style="display:inline-block; width:20px;"></span>`;
+
+                tr.innerHTML = `<td>${iconHtml}<strong>${category}</strong></td><td>${formatMins(todayMinutes)}</td><td>${formatMins(allTimeMinutes)}</td>`;
+                tbody.appendChild(tr);
+                
+                for (const [subName, data] of Object.entries(subtopicsData)) {
+                    if (data.total > 0) {
+                        const subTr = document.createElement('tr');
+                        subTr.className = `subtopic-row sub-${catId}`;
+                        subTr.innerHTML = `<td>↳ ${subName}</td><td>${formatMins(data.today)}</td><td>${formatMins(data.total)}</td>`;
+                        tbody.appendChild(subTr);
+                    }
+                }
+            }
+        });
+        if(currentTimerVal && distinctCategories.has(currentTimerVal)) timerSelect.value = currentTimerVal;
+        if(currentManualVal && distinctCategories.has(currentManualVal)) manualSelect.value = currentManualVal;
+        showRecommendedTime('timer');
+        showRecommendedTime('manual');
+    }
+
+    function prevMonth() { currentDisplayDate.setMonth(currentDisplayDate.getMonth() - 1); renderCalendar(); }
+    function nextMonth() { currentDisplayDate.setMonth(currentDisplayDate.getMonth() + 1); renderCalendar(); }
+    function goToCurrentMonth() { currentDisplayDate = new Date(); renderCalendar(); }
+
+    function openDailyReport(dateStr) {
+        const modal = document.getElementById('daily-report-overlay');
+        const title = document.getElementById('daily-report-title');
+        const tbody = document.getElementById('daily-report-body');
+        title.textContent = `Mission Report: ${new Date(dateStr).toLocaleDateString('en-US', { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' })}`;
+        tbody.innerHTML = '';
+        
+        let hasData = false;
+        let dayPureWorkMins = 0;
+        if(allLogs[dateStr]) {
+            for (const [cat, mins] of Object.entries(allLogs[dateStr])) {
+                if (mins > 0) {
+                    hasData = true;
+                    dayPureWorkMins += mins;
+                    
+                    let generalMins = mins;
+                    let hasSubtopics = false;
+                    let subHtml = "";
+
+                    if (subtopicLogs[dateStr] && subtopicLogs[dateStr][cat]) {
+                        for (const [subName, subMins] of Object.entries(subtopicLogs[dateStr][cat])) {
+                            if (subMins > 0) {
+                                hasSubtopics = true;
+                                generalMins -= subMins;
+                                subHtml += `<tr class="subtopic-row">
+                                    <td>↳ ${subName}</td>
+                                    <td>${formatMins(subMins)}</td>
+                                    <td style="text-align: center;"><button class="edit-btn" onclick="editLog('${dateStr}', '${cat}', '${subName}', ${subMins})">✏️</button></td>
+                                </tr>`;
+                            }
+                        }
+                    }
+
+                    const tr = document.createElement('tr');
+                    if (coreStudyCategories.some(c => cat.includes(c))) tr.className = "row-pink";
+                    
+                    if (hasSubtopics && generalMins > 0) {
+                        tr.innerHTML = `<td><strong>${cat} (Total)</strong></td><td>${formatMins(mins)}</td><td></td>`;
+                        tbody.appendChild(tr);
+                        const generalTr = document.createElement('tr');
+                        generalTr.className = "subtopic-row";
+                        generalTr.innerHTML = `<td>↳ General/Uncategorized</td><td>${formatMins(generalMins)}</td><td style="text-align: center;"><button class="edit-btn" onclick="editLog('${dateStr}', '${cat}', '', ${generalMins})">✏️</button></td>`;
+                        tbody.appendChild(generalTr);
+                        tbody.innerHTML += subHtml;
+                    } else if (hasSubtopics) {
+                        tr.innerHTML = `<td><strong>${cat} (Total)</strong></td><td>${formatMins(mins)}</td><td></td>`;
+                        tbody.appendChild(tr);
+                        tbody.innerHTML += subHtml;
+                    } else {
+                        tr.innerHTML = `<td><strong>${cat}</strong></td><td>${formatMins(mins)}</td><td style="text-align: center;"><button class="edit-btn" onclick="editLog('${dateStr}', '${cat}', '', ${mins})">✏️</button></td>`;
+                        tbody.appendChild(tr);
+                    }
+                }
+            }
+        }
+        if (!hasData) tbody.innerHTML = `<tr><td colspan="3" style="text-align:center;">No data logged for this day.</td></tr>`;
+
+        const startMs = new Date(dateStr + "T00:00:00").getTime();
+        const endMs = new Date(dateStr + "T23:59:59.999").getTime();
+        const zoneMins = getZoneMinutesForPeriod(startMs, endMs);
+        const dayEff = zoneMins.online > 0 ? Math.min(100, Math.round((dayPureWorkMins / zoneMins.online) * 100)) : 0;
+        
+        document.getElementById('modalDayEfficiency').innerHTML = `⚡ Pure Work Efficiency: <span style='color:#fff;'>${dayEff}%</span> (${formatMins(dayPureWorkMins)} pure work / ${formatMins(Math.round(zoneMins.online))} online zone)`;
+        
+        const modalCtx = document.getElementById('modalDayZoneChart').getContext('2d');
+        if (modalDayZoneChartInst) modalDayZoneChartInst.destroy();
+        
+        const bodyHasPink = document.body.classList.contains('pink-theme');
+        const onlineColor = bodyHasPink ? '#4caf50' : '#689f38';
+        const offlineColor = bodyHasPink ? '#f44336' : '#8b0000';
+        const borderColor = bodyHasPink ? '#1e1e2f' : '#1e2019';
+
+        modalDayZoneChartInst = new Chart(modalCtx, {
+            type: 'pie',
+            data: {
+                labels: [`Online (${formatMins(Math.round(zoneMins.online))})`, `Offline (${formatMins(Math.round(zoneMins.offline))})`],
+                datasets: [{ data: [Math.max(1, Math.round(zoneMins.online)), Math.round(zoneMins.offline)], backgroundColor: [onlineColor, offlineColor], borderWidth: 1, borderColor: borderColor }]
+            },
+            options: { responsive: true, plugins: { legend: { position: 'bottom', labels: { color: '#ccc', font: { size: 11 } } } } }
+        });
+
+        modal.style.display = 'flex';
+    }
+
+    function closeDailyReport() { document.getElementById('daily-report-overlay').style.display = 'none'; }
+
+    function openMonthlyReport() {
+        const year = currentDisplayDate.getFullYear();
+        const month = currentDisplayDate.getMonth();
+        const monthNames = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"];
+        
+        document.getElementById('monthly-report-title').textContent = `${monthNames[month]} ${year} Summary`;
+        
+        const daysInMonth = new Date(year, month + 1, 0).getDate();
+        let totalMonthlyMins = 0;
+        let daysOver8Hours = 0;
+        let categoryTotals = {};
+        
+        for(let i=1; i<=daysInMonth; i++) {
+            const dateStr = `${year}-${String(month + 1).padStart(2, '0')}-${String(i).padStart(2, '0')}`;
+            if(allLogs[dateStr]) {
+                let dailyTotalMins = 0;
+                for (const [cat, mins] of Object.entries(allLogs[dateStr])) {
+                    if (mins > 0) {
+                        dailyTotalMins += mins;
+                        totalMonthlyMins += mins;
+                        
+                        if (!categoryTotals[cat]) categoryTotals[cat] = { total: 0, subtopics: {} };
+                        categoryTotals[cat].total += mins;
+
+                        if (subtopicLogs[dateStr] && subtopicLogs[dateStr][cat]) {
+                            for (const [subName, subMins] of Object.entries(subtopicLogs[dateStr][cat])) {
+                                if (subMins > 0) {
+                                    categoryTotals[cat].subtopics[subName] = (categoryTotals[cat].subtopics[subName] || 0) + subMins;
+                                }
+                            }
+                        }
+                    }
+                }
+                if (dailyTotalMins > 480) {
+                    daysOver8Hours++;
+                }
+            }
+        }
+        
+        document.getElementById('monthly-total-work').textContent = formatMins(totalMonthlyMins);
+        document.getElementById('monthly-over-8h').textContent = daysOver8Hours;
+        
+        const tbody = document.getElementById('monthly-report-body');
+        tbody.innerHTML = '';
+        
+        if (Object.keys(categoryTotals).length === 0) {
+            tbody.innerHTML = `<tr><td colspan="2" style="text-align:center;">No data logged for this month.</td></tr>`;
+        } else {
+            for (const [cat, data] of Object.entries(categoryTotals)) {
+                const tr = document.createElement('tr');
+                if (coreStudyCategories.some(c => cat.includes(c))) tr.className = "row-pink";
+                tr.innerHTML = `<td><strong>${cat}</strong></td><td>${formatMins(data.total)}</td>`;
+                tbody.appendChild(tr);
+                
+                for (const [subName, subMins] of Object.entries(data.subtopics)) {
+                    const subTr = document.createElement('tr');
+                    subTr.className = "subtopic-row";
+                    subTr.innerHTML = `<td>↳ ${subName}</td><td>${formatMins(subMins)}</td>`;
+                    tbody.appendChild(subTr);
+                }
+            }
+        }
+        
+        document.getElementById('monthly-report-overlay').style.display = 'flex';
+    }
+
+    function closeMonthlyReport() { document.getElementById('monthly-report-overlay').style.display = 'none'; }
+
+    function renderCalendar() {
+        const calContainer = document.getElementById('calendar-grid');
+        calContainer.innerHTML = '';
+        let grandTotalMinutes = 0;
+        for (const dateKey in allLogs) { grandTotalMinutes += Object.values(allLogs[dateKey]).reduce((a, b) => a + b, 0); }
+        document.getElementById('grand-total-display').textContent = `${Math.floor(grandTotalMinutes / 60)}h ${grandTotalMinutes % 60}m`;
+
+        const monthNames = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"];
+        const year = currentDisplayDate.getFullYear(), month = currentDisplayDate.getMonth();
+        document.getElementById('calendar-month-year').textContent = `${monthNames[month]} ${year}`;
+        const daysInMonth = new Date(year, month + 1, 0).getDate();
+        const firstDayOfWeek = new Date(year, month, 1).getDay(); 
+        for (let i = 0; i < firstDayOfWeek; i++) { calContainer.appendChild(document.createElement('div')); }
+
+        const bodyHasPink = document.body.classList.contains('pink-theme');
+
+        for(let i=1; i<=daysInMonth; i++) {
+            const dateStr = `${year}-${String(month + 1).padStart(2, '0')}-${String(i).padStart(2, '0')}`;
+            let dailyTotalMins = 0, coreStudyMins = 0;  
+            if(allLogs[dateStr]) {
+                for (const [cat, mins] of Object.entries(allLogs[dateStr])) {
+                    dailyTotalMins += mins;
+                    if (coreStudyCategories.some(c => cat.includes(c))) coreStudyMins += mins;
+                }
+            }
+            
+            let bgColor = bodyHasPink ? '#f44336' : '#8b0000'; 
+            if (coreStudyMins > 0 && coreStudyMins <= 120) bgColor = bodyHasPink ? '#ff9800' : '#ff8f00';
+            else if (coreStudyMins > 120 && coreStudyMins <= 240) bgColor = bodyHasPink ? '#fbc02d' : '#cddc39';
+            else if (coreStudyMins > 240 && coreStudyMins <= 360) bgColor = bodyHasPink ? '#4caf50' : '#689f38';
+            else if (coreStudyMins > 360 && coreStudyMins <= 480) bgColor = '#2196f3';
+            else if (coreStudyMins > 480) bgColor = '#9c27b0'; 
+            
+            const cellDate = new Date(year, month, i);
+            const todayDate = new Date(); todayDate.setHours(0,0,0,0);
+            if(cellDate > todayDate) bgColor = 'rgba(0,0,0,0.5)'; 
+
+            const cell = document.createElement('div');
+            cell.className = 'calendar-cell'; cell.style.backgroundColor = bgColor;
+            if(cellDate <= todayDate) {
+                cell.onclick = () => openDailyReport(dateStr); 
+                cell.innerHTML = `<div class="cal-day">${i}</div><div class="cal-time">${dailyTotalMins > 0 ? formatMins(dailyTotalMins) : `0h`}</div>`;
+            } else {
+                cell.innerHTML = `<div class="cal-day" style="color:#666">${i}</div><div class="cal-time"></div>`;
+                cell.style.cursor = 'default';
+            }
+            if (dateStr === todayKey) { cell.style.border = '2px solid #fff'; cell.style.boxShadow = '0 0 15px rgba(255, 255, 255, 0.5)'; }
+            calContainer.appendChild(cell);
+        }
+    }
+
+    function addManualTime() {
+        const category = document.getElementById('manual-category').value;
+        const minutes = parseInt(document.getElementById('manual-minutes').value);
+        const subtopicNode = document.getElementById('manual-subtopic');
+        let subtopic = "";
+        
+        if (subtopicNode && subtopicNode.selectedIndex >= 0 && subtopicNode.options.length > 0) {
+            subtopic = subtopicNode.options[subtopicNode.selectedIndex].text;
+            if (subtopic === "-- Select Topic/Subtopic --") subtopic = "";
+        }
+        
+        if (!isNaN(minutes) && minutes > 0) {
+            timeData[category] = (timeData[category] || 0) + minutes;
+            logSubtopicData(category, subtopic, minutes);
+            saveMissionTimeData();
+            document.getElementById('manual-minutes').value = '50';
+            document.getElementById('manual-subtopic').value = '';
+            showRecommendedTime('manual');
+        }
+    }
+
+    function logTimerTime(category, minutes, subtopic) {
+        if (subtopic === "-- Select Topic/Subtopic --") subtopic = "";
+        timeData[category] = (timeData[category] || 0) + minutes;
+        logSubtopicData(category, subtopic, minutes);
+        saveMissionTimeData();
+        showRecommendedTime('timer');
+        showRecommendedTime('manual');
+    }
+
+    function addNewMissionCategory() {
+        const inputField = document.getElementById('new-category-name');
+        const newCategory = inputField.value.trim();
+        if (newCategory === "") return;
+        if (timeData.hasOwnProperty(newCategory)) return alert("This category already exists!");
+
+        timeData[newCategory] = 0; 
+        saveMissionTimeData(); 
+        document.getElementById('timer-category').value = newCategory;
+        document.getElementById('manual-category').value = newCategory;
+        document.getElementById('timer-category').dispatchEvent(new Event('change'));
+        document.getElementById('manual-category').dispatchEvent(new Event('change'));
+        inputField.value = '';
+    }
+
+    let countdownInterval, secondsRemaining = 0, initialMinutes = 0, currentCategory = "", currentSubtopic = "", alarmIntervalId = null, audioCtx = null;
+    const timerDisplay = document.getElementById('timer-display'), startBtn = document.getElementById('start-btn'), stopBtn = document.getElementById('stop-btn');
+
+    function updateTimerDisplay() { timerDisplay.textContent = `${Math.floor(secondsRemaining / 60).toString().padStart(2, '0')}:${(secondsRemaining % 60).toString().padStart(2, '0')}`; }
+
+    function startContinuousAlarm() {
+        if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+        if (audioCtx.state === 'suspended') audioCtx.resume();
+        document.getElementById('alarm-overlay').style.display = 'flex'; 
+        let msg = `Logged ${initialMinutes} minutes for ${currentCategory}.`;
+        if (currentSubtopic) msg = `Logged ${initialMinutes} minutes for ${currentCategory} (${currentSubtopic}).`;
+        document.getElementById('alarm-message').textContent = msg;
+        alarmIntervalId = setInterval(() => {
+            const oscillator = audioCtx.createOscillator(), gainNode = audioCtx.createGain();
+            oscillator.connect(gainNode); gainNode.connect(audioCtx.destination);
+            oscillator.type = 'square'; oscillator.frequency.setValueAtTime(880, audioCtx.currentTime); 
+            gainNode.gain.setValueAtTime(0.5, audioCtx.currentTime);
+            oscillator.start(); gainNode.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + 0.5); oscillator.stop(audioCtx.currentTime + 0.5);
+        }, 1000);
+    }
+
+    function dismissAlarm() {
+        if (alarmIntervalId !== null) { clearInterval(alarmIntervalId); alarmIntervalId = null; }
+        document.getElementById('alarm-overlay').style.display = 'none'; 
+        logTimerTime(currentCategory, initialMinutes, currentSubtopic);
+        resetTimerUI();
+    }
+
+    function startTimer() {
+        const inputMinutes = parseInt(document.getElementById('timer-minutes').value);
+        currentCategory = document.getElementById('timer-category').value;
+        const subtopicNode = document.getElementById('timer-subtopic');
+        currentSubtopic = "";
+        
+        if (subtopicNode && subtopicNode.selectedIndex >= 0 && subtopicNode.options.length > 0) {
+            currentSubtopic = subtopicNode.options[subtopicNode.selectedIndex].text;
+            if (currentSubtopic === "-- Select Topic/Subtopic --") currentSubtopic = "";
+        }
+        
+        if (isNaN(inputMinutes) || inputMinutes <= 0) return;
+        if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+        initialMinutes = inputMinutes; secondsRemaining = inputMinutes * 60; updateTimerDisplay();
+        startBtn.disabled = true; stopBtn.disabled = false;
+        document.getElementById('timer-minutes').disabled = true; 
+        document.getElementById('timer-category').disabled = true;
+        document.getElementById('timer-subtopic').disabled = true;
+        countdownInterval = setInterval(() => {
+            secondsRemaining--; updateTimerDisplay();
+            if (secondsRemaining <= 0) { clearInterval(countdownInterval); startContinuousAlarm(); }
+        }, 1000);
+    }
+
+    function stopTimer() { clearInterval(countdownInterval); resetTimerUI(); timerDisplay.textContent = "Stopped"; }
+    function resetTimerUI() { 
+        startBtn.disabled = false; stopBtn.disabled = true; 
+        const minsInput = document.getElementById('timer-minutes');
+        minsInput.disabled = false; 
+        document.getElementById('timer-category').disabled = false;
+        document.getElementById('timer-subtopic').disabled = false;
+        document.getElementById('timer-subtopic').value = '';
+        let val = parseInt(minsInput.value) || 50;
+        timerDisplay.textContent = `${val.toString().padStart(2, '0')}:00`;
+        showRecommendedTime('timer');
+    }
+
+    document.getElementById('timer-minutes').addEventListener('input', function() {
+        if(!startBtn.disabled) {
+            let val = parseInt(this.value);
+            if(isNaN(val) || val < 0) val = 0;
+            timerDisplay.textContent = `${val.toString().padStart(2, '0')}:00`;
+        }
+    });
+    document.getElementById('new-category-name').addEventListener('keypress', function (e) { if (e.key === 'Enter') addNewMissionCategory(); });
+
+    init();
+</script>
+
+<script>
+    if ('serviceWorker' in navigator) {
+        window.addEventListener('load', () => {
+            navigator.serviceWorker.register('./sw.js')
+                .then(registration => { console.log('ServiceWorker registration successful with scope: ', registration.scope); }, 
+                      err => { console.log('ServiceWorker registration failed: ', err); });
+        });
+    }
+</script>
+
+</body>
+</html>
